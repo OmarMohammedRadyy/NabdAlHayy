@@ -1,0 +1,215 @@
+@model NabdAlHayy.Web.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="container-fluid">
+    <div class="row min-vh-100">
+        <!-- Left side - Branding -->
+        <div class="col-lg-6 d-none d-lg-flex align-items-center justify-content-center bg-gradient" 
+             style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+            <div class="text-center text-success p-5">
+                <i class="fas fa-heartbeat fa-5x mb-4"></i>
+                <h1 class="display-4 fw-bold mb-3">نبض الحي</h1>
+                <h2 class="h3 mb-4">Nabd Al-Hayy</h2>
+                <p class="lead">Join thousands of users who trust us for their daily shopping needs.</p>
+                <div class="mt-5">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <i class="fas fa-users fa-2x mb-2"></i>
+                            <p class="small">Join Community</p>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-gift fa-2x mb-2"></i>
+                            <p class="small">Special Offers</p>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-star fa-2x mb-2"></i>
+                            <p class="small">Best Service</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right side - Registration Form -->
+        <div class="col-lg-6 d-flex align-items-center justify-content-center bg-light py-5">
+            <div class="w-100" style="max-width: 450px;">
+                <div class="card shadow-lg border-0">
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-user-plus fa-3x text-success mb-3"></i>
+                            <h2 class="h4 fw-bold">Create Account</h2>
+                            <p class="text-muted">Join the Nabd Al-Hayy community</p>
+                        </div>
+                        
+                        <form asp-controller="Account" asp-action="Register" method="post">
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                            
+                            <!-- Name Fields -->
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <label asp-for="FirstName" class="form-label fw-bold">
+                                        <i class="fas fa-user me-1"></i>First Name
+                                    </label>
+                                    <input asp-for="FirstName" class="form-control" placeholder="First name" />
+                                    <span asp-validation-for="FirstName" class="text-danger"></span>
+                                </div>
+                                <div class="col-6">
+                                    <label asp-for="LastName" class="form-label fw-bold">
+                                        <i class="fas fa-user me-1"></i>Last Name
+                                    </label>
+                                    <input asp-for="LastName" class="form-control" placeholder="Last name" />
+                                    <span asp-validation-for="LastName" class="text-danger"></span>
+                                </div>
+                            </div>
+                            
+                            <!-- Email -->
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label fw-bold">
+                                    <i class="fas fa-envelope me-2"></i>Email Address
+                                </label>
+                                <input asp-for="Email" class="form-control" placeholder="Enter your email" autocomplete="username" />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+                            
+                            <!-- Phone -->
+                            <div class="mb-3">
+                                <label asp-for="PhoneNumber" class="form-label fw-bold">
+                                    <i class="fas fa-phone me-2"></i>Phone Number
+                                </label>
+                                <input asp-for="PhoneNumber" class="form-control" placeholder="+966 XX XXX XXXX" />
+                                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                            </div>
+                            
+                            <!-- Date of Birth -->
+                            <div class="mb-3">
+                                <label asp-for="DateOfBirth" class="form-label fw-bold">
+                                    <i class="fas fa-calendar me-2"></i>Date of Birth
+                                </label>
+                                <input asp-for="DateOfBirth" type="date" class="form-control" />
+                                <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                            </div>
+                            
+                            <!-- User Type -->
+                            <div class="mb-3">
+                                <label asp-for="UserType" class="form-label fw-bold">
+                                    <i class="fas fa-user-tag me-2"></i>Account Type
+                                </label>
+                                <select asp-for="UserType" class="form-select">
+                                    <option value="Customer">Customer - I want to shop</option>
+                                    <option value="StoreOwner">Store Owner - I want to sell</option>
+                                    <option value="Driver">Driver - I want to deliver</option>
+                                </select>
+                                <span asp-validation-for="UserType" class="text-danger"></span>
+                            </div>
+                            
+                            <!-- Password -->
+                            <div class="mb-3">
+                                <label asp-for="Password" class="form-label fw-bold">
+                                    <i class="fas fa-lock me-2"></i>Password
+                                </label>
+                                <div class="input-group">
+                                    <input asp-for="Password" type="password" class="form-control" placeholder="Create a strong password" autocomplete="new-password" id="passwordInput" />
+                                    <button type="button" class="btn btn-outline-secondary" onclick="togglePassword('passwordInput', 'passwordToggleIcon')">
+                                        <i class="fas fa-eye" id="passwordToggleIcon"></i>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="Password" class="text-danger"></span>
+                            </div>
+                            
+                            <!-- Confirm Password -->
+                            <div class="mb-3">
+                                <label asp-for="ConfirmPassword" class="form-label fw-bold">
+                                    <i class="fas fa-lock me-2"></i>Confirm Password
+                                </label>
+                                <div class="input-group">
+                                    <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Confirm your password" autocomplete="new-password" id="confirmPasswordInput" />
+                                    <button type="button" class="btn btn-outline-secondary" onclick="togglePassword('confirmPasswordInput', 'confirmPasswordToggleIcon')">
+                                        <i class="fas fa-eye" id="confirmPasswordToggleIcon"></i>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                            </div>
+                            
+                            <!-- Terms and Conditions -->
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                                    <label class="form-check-label" for="termsCheck">
+                                        I agree to the <a href="#" class="text-decoration-none">Terms of Service</a> and 
+                                        <a href="#" class="text-decoration-none">Privacy Policy</a>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-success btn-lg w-100 mb-3">
+                                <i class="fas fa-user-plus me-2"></i>Create Account
+                            </button>
+                            
+                            <div class="text-center">
+                                <p class="mb-0">Already have an account? 
+                                    <a asp-controller="Account" asp-action="Login" class="text-decoration-none fw-bold">Sign in here</a>
+                                </p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    
+    <script>
+        function togglePassword(inputId, iconId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleIcon = document.getElementById(iconId);
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+        
+        // Form validation enhancement
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            const termsCheck = document.getElementById('termsCheck');
+            const submitButton = form.querySelector('button[type="submit"]');
+            
+            // Enable/disable submit button based on terms acceptance
+            function updateSubmitButton() {
+                submitButton.disabled = !termsCheck.checked;
+            }
+            
+            termsCheck.addEventListener('change', updateSubmitButton);
+            updateSubmitButton(); // Initial state
+            
+            // Password strength indicator (basic)
+            const passwordInput = document.getElementById('passwordInput');
+            passwordInput.addEventListener('input', function() {
+                const password = this.value;
+                const strength = calculatePasswordStrength(password);
+                // You can add visual feedback here
+            });
+        });
+        
+        function calculatePasswordStrength(password) {
+            let strength = 0;
+            if (password.length >= 8) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+            return strength;
+        }
+    </script>
+}

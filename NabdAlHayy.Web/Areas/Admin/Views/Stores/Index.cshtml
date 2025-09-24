@@ -1,0 +1,400 @@
+@model List<NabdAlHayy.Web.ViewModels.AdminStoreListViewModel>
+@{
+    ViewData["Title"] = "Stores Management";
+}
+
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="mb-1">Stores Management</h3>
+        <p class="text-muted mb-0">Manage partner stores and their operations</p>
+    </div>
+    <div>
+        <button class="btn btn-success me-2" onclick="exportStores()">
+            <i class="fas fa-download me-1"></i>Export CSV
+        </button>
+        <button class="btn btn-info" onclick="refreshStats()">
+            <i class="fas fa-sync me-1"></i>Refresh Stats
+        </button>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card border-0 bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="text-white-50 mb-1">Total Stores</h6>
+                        <h3 class="mb-0" id="totalStores">@ViewData["TotalStores"]</h3>
+                    </div>
+                    <i class="fas fa-store fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card border-0 bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="text-white-50 mb-1">Active Stores</h6>
+                        <h3 class="mb-0" id="activeStores">-</h3>
+                    </div>
+                    <i class="fas fa-store-alt fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card border-0 bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="text-white-50 mb-1">New This Month</h6>
+                        <h3 class="mb-0" id="newStoresThisMonth">-</h3>
+                    </div>
+                    <i class="fas fa-plus-circle fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card border-0 bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="text-white-50 mb-1">Avg Revenue</h6>
+                        <h3 class="mb-0" id="avgRevenue">-</h3>
+                    </div>
+                    <i class="fas fa-chart-line fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" id="filterForm">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="search" class="form-control" placeholder="Store name, description, owner..." 
+                           value="@ViewData["Search"]">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Category</label>
+                    <select name="categoryId" class="form-select">
+                        <option value="">All Categories</option>
+                        @foreach (var category in ViewBag.Categories as List<NabdAlHayy.Web.Models.StoreCategory>)
+                        {
+                            <option value="@category.Id" @(ViewData["CategoryId"]?.ToString() == category.Id.ToString() ? "selected" : "")>
+                                @category.Name
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Status</label>
+                    <select name="isActive" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="true" @(ViewData["IsActive"]?.ToString() == "True" ? "selected" : "")>Active</option>
+                        <option value="false" @(ViewData["IsActive"]?.ToString() == "False" ? "selected" : "")>Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Page Size</label>
+                    <select name="pageSize" class="form-select" onchange="this.form.submit()">
+                        <option value="20" @(ViewData["PageSize"]?.ToString() == "20" ? "selected" : "")>20</option>
+                        <option value="50" @(ViewData["PageSize"]?.ToString() == "50" ? "selected" : "")>50</option>
+                        <option value="100" @(ViewData["PageSize"]?.ToString() == "100" ? "selected" : "")>100</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-1"></i>Filter
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-1"></i>Clear
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Stores Table -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Stores List (@ViewData["TotalStores"] total)</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Store</th>
+                        <th>Category</th>
+                        <th>Owner</th>
+                        <th>Statistics</th>
+                        <th>Revenue</th>
+                        <th>Status</th>
+                        <th>Registered</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        @foreach (var store in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="store-avatar bg-primary text-white rounded d-flex align-items-center justify-content-center me-3">
+                                            <i class="fas fa-store"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0">@store.Name</h6>
+                                            <small class="text-muted">@(store.Description.Length > 50 ? store.Description.Substring(0, 50) + "..." : store.Description)</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">@store.CategoryName</span>
+                                </td>
+                                <td>
+                                    <div>
+                                        <div class="fw-bold">@store.OwnerName</div>
+                                        <small class="text-muted">@store.OwnerEmail</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <span class="badge bg-primary" title="Products">
+                                            <i class="fas fa-box me-1"></i>@store.ProductCount
+                                        </span>
+                                        <span class="badge bg-success" title="Orders">
+                                            <i class="fas fa-shopping-cart me-1"></i>@store.OrderCount
+                                        </span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-success">@store.Revenue.ToString("C")</div>
+                                </td>
+                                <td>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" @(store.IsActive ? "checked" : "") 
+                                               onchange="toggleStoreStatus(@store.Id, this)">
+                                        <label class="form-check-label">
+                                            @(store.IsActive ? "Active" : "Inactive")
+                                        </label>
+                                    </div>
+                                </td>
+                                <td>
+                                    <small>@store.CreatedAt.ToString("MMM dd, yyyy")</small>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="@Url.Action("Details", new { id = store.Id })" class="btn btn-outline-primary" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="@Url.Action("Products", new { id = store.Id })" class="btn btn-outline-info" title="View Products">
+                                            <i class="fas fa-box"></i>
+                                        </a>
+                                        @if (store.OrderCount == 0)
+                                        {
+                                            <button class="btn btn-outline-danger" onclick="deleteStore(@store.Id, '@store.Name')" title="Delete Store">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                <i class="fas fa-store fa-3x text-muted mb-3"></i>
+                                <p class="text-muted mb-0">No stores found matching your criteria.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    @if (Model.Any())
+    {
+        <!-- Pagination -->
+        <div class="card-footer">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    Showing @((((int)ViewData["Page"] - 1) * (int)ViewData["PageSize"]) + 1) to 
+                    @Math.Min((int)ViewData["Page"] * (int)ViewData["PageSize"], (int)ViewData["TotalStores"]) 
+                    of @ViewData["TotalStores"] stores
+                </div>
+                
+                @if ((int)ViewData["TotalPages"] > 1)
+                {
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+                            @if ((int)ViewData["Page"] > 1)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="@Url.Action("Index", new { 
+                                        page = (int)ViewData["Page"] - 1, 
+                                        search = ViewData["Search"], 
+                                        categoryId = ViewData["CategoryId"], 
+                                        isActive = ViewData["IsActive"],
+                                        pageSize = ViewData["PageSize"]
+                                    })">Previous</a>
+                                </li>
+                            }
+                            
+                            @for (int i = Math.Max(1, (int)ViewData["Page"] - 2); i <= Math.Min((int)ViewData["TotalPages"], (int)ViewData["Page"] + 2); i++)
+                            {
+                                <li class="page-item @(i == (int)ViewData["Page"] ? "active" : "")">
+                                    <a class="page-link" href="@Url.Action("Index", new { 
+                                        page = i, 
+                                        search = ViewData["Search"], 
+                                        categoryId = ViewData["CategoryId"], 
+                                        isActive = ViewData["IsActive"],
+                                        pageSize = ViewData["PageSize"]
+                                    })">@i</a>
+                                </li>
+                            }
+                            
+                            @if ((int)ViewData["Page"] < (int)ViewData["TotalPages"])
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="@Url.Action("Index", new { 
+                                        page = (int)ViewData["Page"] + 1, 
+                                        search = ViewData["Search"], 
+                                        categoryId = ViewData["CategoryId"], 
+                                        isActive = ViewData["IsActive"],
+                                        pageSize = ViewData["PageSize"]
+                                    })">Next</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Load statistics on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshStats();
+        });
+
+        function refreshStats() {
+            fetch('/Admin/Stores/GetStoreStats')
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.error) {
+                        document.getElementById('totalStores').textContent = data.TotalStores.toLocaleString();
+                        document.getElementById('activeStores').textContent = data.ActiveStores.toLocaleString();
+                        document.getElementById('newStoresThisMonth').textContent = data.NewStoresThisMonth.toLocaleString();
+                        
+                        // Calculate average revenue
+                        const avgRevenue = data.TotalStores > 0 ? 
+                            data.TopStoresByRevenue.reduce((sum, store) => sum + store.Revenue, 0) / Math.min(data.TotalStores, data.TopStoresByRevenue.length) : 0;
+                        document.getElementById('avgRevenue').textContent = new Intl.NumberFormat('en-US', {
+                            style: 'currency',
+                            currency: 'USD'
+                        }).format(avgRevenue);
+                    }
+                })
+                .catch(error => console.error('Error loading store stats:', error));
+        }
+
+        function toggleStoreStatus(storeId, checkbox) {
+            fetch(`/Admin/Stores/ToggleActive/${storeId}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    checkbox.nextElementSibling.textContent = data.isActive ? 'Active' : 'Inactive';
+                    showToast('Store status updated successfully!', 'success');
+                } else {
+                    checkbox.checked = !checkbox.checked; // Revert checkbox
+                    showToast(data.message || 'Failed to update store status', 'error');
+                }
+            })
+            .catch(error => {
+                checkbox.checked = !checkbox.checked; // Revert checkbox
+                showToast('An error occurred while updating store status', 'error');
+                console.error('Error:', error);
+            });
+        }
+
+        function deleteStore(storeId, storeName) {
+            if (confirm(`Are you sure you want to delete store "${storeName}"? This action cannot be undone.`)) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `/Admin/Stores/Delete/${storeId}`;
+                
+                const token = document.createElement('input');
+                token.type = 'hidden';
+                token.name = '__RequestVerificationToken';
+                token.value = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                form.appendChild(token);
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        function exportStores() {
+            const form = document.getElementById('filterForm');
+            const formData = new FormData(form);
+            const params = new URLSearchParams(formData);
+            
+            window.location.href = `/Admin/Stores/ExportStores?${params.toString()}`;
+        }
+
+        function showToast(message, type) {
+            // Simple toast notification
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
+            toast.style.top = '20px';
+            toast.style.right = '20px';
+            toast.style.zIndex = '9999';
+            toast.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 5000);
+        }
+    </script>
+    
+    <style>
+        .store-avatar {
+            width: 40px;
+            height: 40px;
+            font-size: 16px;
+        }
+    </style>
+}

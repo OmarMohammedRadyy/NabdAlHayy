@@ -1,0 +1,227 @@
+@using NabdAlHayy.Web.Models
+@model Order
+
+<div class="row">
+    <!-- Order Information -->
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">معلومات الطلب</h6>
+            </div>
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-sm-4 font-weight-bold">رقم الطلب:</div>
+                    <div class="col-sm-8">@Model.OrderNumber</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 font-weight-bold">تاريخ الطلب:</div>
+                    <div class="col-sm-8">@Model.CreatedAt.ToString("yyyy/MM/dd HH:mm")</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 font-weight-bold">حالة الطلب:</div>
+                    <div class="col-sm-8">
+                        <span class="badge @GetStatusBadgeClass(Model.Status)">
+                            @GetStatusText(Model.Status)
+                        </span>
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 font-weight-bold">المبلغ الإجمالي:</div>
+                    <div class="col-sm-8"><strong>@Model.TotalAmount ريال سعودي</strong></div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 font-weight-bold">رسوم التوصيل:</div>
+                    <div class="col-sm-8">@Model.DeliveryFee ريال سعودي</div>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Notes))
+                {
+                    <div class="row mb-2">
+                        <div class="col-sm-4 font-weight-bold">ملاحظات:</div>
+                        <div class="col-sm-8">@Model.Notes</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Information -->
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">معلومات العميل</h6>
+            </div>
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-sm-4 font-weight-bold">الاسم:</div>
+                    <div class="col-sm-8">@Model.Customer?.FullName</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 font-weight-bold">رقم الهاتف:</div>
+                    <div class="col-sm-8">@Model.Customer?.PhoneNumber</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 font-weight-bold">البريد الإلكتروني:</div>
+                    <div class="col-sm-8">@Model.Customer?.Email</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Store Information -->
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">معلومات المتجر</h6>
+            </div>
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-sm-4 font-weight-bold">اسم المتجر:</div>
+                    <div class="col-sm-8">@Model.Store?.Name</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 font-weight-bold">رقم الهاتف:</div>
+                    <div class="col-sm-8">@Model.Store?.PhoneNumber</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-sm-4 font-weight-bold">العنوان:</div>
+                    <div class="col-sm-8">@Model.Store?.Address</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delivery Information -->
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="m-0 font-weight-bold text-primary">معلومات التوصيل</h6>
+            </div>
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-sm-4 font-weight-bold">عنوان التوصيل:</div>
+                    <div class="col-sm-8">@Model.DeliveryAddress</div>
+                </div>
+                @if (Model.Driver != null)
+                {
+                    <div class="row mb-2">
+                        <div class="col-sm-4 font-weight-bold">السائق:</div>
+                        <div class="col-sm-8">@Model.Driver.FullName</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-4 font-weight-bold">رقم السائق:</div>
+                        <div class="col-sm-8">@Model.Driver.PhoneNumber</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="row mb-2">
+                        <div class="col-sm-4 font-weight-bold">السائق:</div>
+                        <div class="col-sm-8"><span class="text-muted">لم يتم التعيين بعد</span></div>
+                    </div>
+                }
+                @if (Model.EstimatedDeliveryTime.HasValue)
+                {
+                    <div class="row mb-2">
+                        <div class="col-sm-4 font-weight-bold">وقت التوصيل المقدر:</div>
+                        <div class="col-sm-8">@Model.EstimatedDeliveryTime.Value.ToString("yyyy/MM/dd HH:mm")</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Order Items -->
+<div class="card">
+    <div class="card-header">
+        <h6 class="m-0 font-weight-bold text-primary">تفاصيل الطلب</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead class="thead-light">
+                    <tr>
+                        <th>المنتج</th>
+                        <th>السعر</th>
+                        <th>الكمية</th>
+                        <th>المجموع</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    @if (!string.IsNullOrEmpty(item.Product?.ImageUrl))
+                                    {
+                                        <img src="@item.Product.ImageUrl" alt="@item.Product.Name" class="rounded" style="width: 50px; height: 50px; object-fit: cover; margin-left: 10px;" />
+                                    }
+                                    <div>
+                                        <strong>@item.Product?.Name</strong>
+                                        @if (!string.IsNullOrEmpty(item.Product?.Description))
+                                        {
+                                            <br />
+                                            <small class="text-muted">@item.Product.Description</small>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@item.UnitPrice ريال</td>
+                            <td>@item.Quantity</td>
+                            <td><strong>@(item.UnitPrice * item.Quantity) ريال</strong></td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="3" class="text-left">المجموع الفرعي:</th>
+                        <th>@(Model.TotalAmount - Model.DeliveryFee) ريال</th>
+                    </tr>
+                    <tr>
+                        <th colspan="3" class="text-left">رسوم التوصيل:</th>
+                        <th>@Model.DeliveryFee ريال</th>
+                    </tr>
+                    <tr class="table-active">
+                        <th colspan="3" class="text-left">المجموع الإجمالي:</th>
+                        <th>@Model.TotalAmount ريال</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetStatusBadgeClass(OrderStatus status)
+    {
+        return status switch
+        {
+            OrderStatus.Pending => "badge-warning",
+            OrderStatus.Confirmed => "badge-info",
+            OrderStatus.Preparing => "badge-primary",
+            OrderStatus.ReadyForPickup => "badge-success",
+            OrderStatus.OutForDelivery => "badge-dark",
+            OrderStatus.Delivered => "badge-success",
+            OrderStatus.Cancelled => "badge-danger",
+            _ => "badge-secondary"
+        };
+    }
+
+    private string GetStatusText(OrderStatus status)
+    {
+        return status switch
+        {
+            OrderStatus.Pending => "في الانتظار",
+            OrderStatus.Confirmed => "مؤكد",
+            OrderStatus.Preparing => "قيد التحضير",
+            OrderStatus.ReadyForPickup => "جاهز للاستلام",
+            OrderStatus.OutForDelivery => "في الطريق",
+            OrderStatus.Delivered => "تم التسليم",
+            OrderStatus.Cancelled => "ملغي",
+            _ => "غير معروف"
+        };
+    }
+}

@@ -1,0 +1,325 @@
+@model NabdAlHayy.Web.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stats-card">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h3 class="mb-0">@Model.TotalOrders.ToString("N0")</h3>
+                    <p class="mb-0">Total Orders</p>
+                    <small>+@Model.TodayOrders today</small>
+                </div>
+                <div class="align-self-center">
+                    <i class="fas fa-shopping-cart fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stats-card info">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h3 class="mb-0">@Model.TotalRevenue.ToString("C")</h3>
+                    <p class="mb-0">Total Revenue</p>
+                    <small>+@Model.TodayRevenue.ToString("C") today</small>
+                </div>
+                <div class="align-self-center">
+                    <i class="fas fa-dollar-sign fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stats-card warning">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h3 class="mb-0">@Model.TotalUsers.ToString("N0")</h3>
+                    <p class="mb-0">Total Users</p>
+                    <small>+@Model.TodayRegistrations today</small>
+                </div>
+                <div class="align-self-center">
+                    <i class="fas fa-users fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stats-card danger">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h3 class="mb-0">@Model.PendingOrders.ToString("N0")</h3>
+                    <p class="mb-0">Pending Orders</p>
+                    <small>Needs attention</small>
+                </div>
+                <div class="align-self-center">
+                    <i class="fas fa-clock fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Orders & Revenue Trends</h5>
+                <div class="btn-group" role="group">
+                    <input type="radio" class="btn-check" name="chartPeriod" id="week" value="week" checked>
+                    <label class="btn btn-outline-primary btn-sm" for="week">Week</label>
+
+                    <input type="radio" class="btn-check" name="chartPeriod" id="month" value="month">
+                    <label class="btn btn-outline-primary btn-sm" for="month">Month</label>
+
+                    <input type="radio" class="btn-check" name="chartPeriod" id="year" value="year">
+                    <label class="btn btn-outline-primary btn-sm" for="year">Year</label>
+                </div>
+            </div>
+            <div class="card-body">
+                <canvas id="ordersChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Order Status Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="statusChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Data Row -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="admin-table">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.RecentOrders)
+                        {
+                            <tr>
+                                <td><strong>@order.OrderNumber</strong></td>
+                                <td>
+                                    <div>
+                                        <strong>@order.CustomerName</strong>
+                                        <br><small class="text-muted">@order.CustomerEmail</small>
+                                    </div>
+                                </td>
+                                <td><strong>@order.TotalAmount.ToString("C")</strong></td>
+                                <td>
+                                    @{
+                                        var statusClass = order.Status switch
+                                        {
+                                            NabdAlHayy.Web.Models.OrderStatus.Pending => "warning",
+                                            NabdAlHayy.Web.Models.OrderStatus.Confirmed => "info",
+                                            NabdAlHayy.Web.Models.OrderStatus.Preparing => "primary",
+                                            NabdAlHayy.Web.Models.OrderStatus.OutForDelivery => "secondary",
+                                            NabdAlHayy.Web.Models.OrderStatus.Delivered => "success",
+                                            NabdAlHayy.Web.Models.OrderStatus.Cancelled => "danger",
+                                            _ => "secondary"
+                                        };
+                                    }
+                                    <span class="badge bg-@statusClass">@order.Status</span>
+                                </td>
+                                <td>
+                                    @order.OrderDate.ToString("MMM dd, yyyy")
+                                    <br><small class="text-muted">@order.OrderDate.ToString("HH:mm")</small>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="#" class="btn btn-outline-primary" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-outline-secondary" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer text-center">
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="btn btn-primary">
+                    View All Orders <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Top Performing Stores</h5>
+            </div>
+            <div class="card-body">
+                @foreach (var store in Model.TopStores)
+                {
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <strong>@store.Name</strong>
+                            <br><small class="text-muted">@store.OrderCount orders</small>
+                        </div>
+                        <div class="text-end">
+                            <strong class="text-success">@store.Revenue.ToString("C")</strong>
+                        </div>
+                    </div>
+                }
+                @if (!Model.TopStores.Any())
+                {
+                    <p class="text-muted text-center">No store data available</p>
+                }
+            </div>
+            <div class="card-footer text-center">
+                <a asp-area="Admin" asp-controller="Stores" asp-action="Index" class="btn btn-primary">
+                    View All Stores <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Quick Stats -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Quick Stats</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4 class="text-primary">@Model.ActiveStores</h4>
+                        <small class="text-muted">Active Stores</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-success">@Model.ActiveDrivers</h4>
+                        <small class="text-muted">Active Drivers</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Orders Chart
+        const ordersCtx = document.getElementById('ordersChart').getContext('2d');
+        let ordersChart;
+        
+        // Status Chart
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        const statusChart = new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: [@Html.Raw(string.Join(",", Model.OrderStatusDistribution.Select(s => $"'{s.Status}'")))],
+                datasets: [{
+                    data: [@string.Join(",", Model.OrderStatusDistribution.Select(s => s.Count))],
+                    backgroundColor: [
+                        '#ffc107', '#17a2b8', '#007bff', '#6c757d', '#28a745', '#dc3545'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        function loadOrdersChart(period = 'week') {
+            fetch(`/Admin/Home/OrdersChart?period=${period}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (ordersChart) {
+                        ordersChart.destroy();
+                    }
+                    
+                    ordersChart = new Chart(ordersCtx, {
+                        type: 'line',
+                        data: {
+                            labels: data.map(d => d.date),
+                            datasets: [{
+                                label: 'Orders',
+                                data: data.map(d => d.orders),
+                                borderColor: '#007bff',
+                                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                                tension: 0.4,
+                                yAxisID: 'y'
+                            }, {
+                                label: 'Revenue',
+                                data: data.map(d => d.revenue),
+                                borderColor: '#28a745',
+                                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                                tension: 0.4,
+                                yAxisID: 'y1'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    type: 'linear',
+                                    display: true,
+                                    position: 'left',
+                                    title: {
+                                        display: true,
+                                        text: 'Orders'
+                                    }
+                                },
+                                y1: {
+                                    type: 'linear',
+                                    display: true,
+                                    position: 'right',
+                                    title: {
+                                        display: true,
+                                        text: 'Revenue ($)'
+                                    },
+                                    grid: {
+                                        drawOnChartArea: false,
+                                    },
+                                }
+                            }
+                        }
+                    });
+                })
+                .catch(error => console.error('Error loading chart data:', error));
+        }
+
+        // Chart period change handlers
+        document.querySelectorAll('input[name="chartPeriod"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                loadOrdersChart(this.value);
+            });
+        });
+
+        // Load initial chart
+        loadOrdersChart('week');
+    </script>
+}

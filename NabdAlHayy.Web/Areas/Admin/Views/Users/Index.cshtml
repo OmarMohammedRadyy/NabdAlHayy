@@ -1,0 +1,395 @@
+@model List<NabdAlHayy.Web.ViewModels.AdminUserListViewModel>
+@{
+    ViewData["Title"] = "Users Management";
+}
+
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="mb-1">Users Management</h3>
+        <p class="text-muted mb-0">Manage platform users and their accounts</p>
+    </div>
+    <div>
+        <button class="btn btn-success me-2" onclick="exportUsers()">
+            <i class="fas fa-download me-1"></i>Export CSV
+        </button>
+        <button class="btn btn-info" onclick="refreshStats()">
+            <i class="fas fa-sync me-1"></i>Refresh Stats
+        </button>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card border-0 bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="text-white-50 mb-1">Total Users</h6>
+                        <h3 class="mb-0" id="totalUsers">@ViewData["TotalUsers"]</h3>
+                    </div>
+                    <i class="fas fa-users fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card border-0 bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="text-white-50 mb-1">Active Users</h6>
+                        <h3 class="mb-0" id="activeUsers">-</h3>
+                    </div>
+                    <i class="fas fa-user-check fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card border-0 bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="text-white-50 mb-1">Today Registrations</h6>
+                        <h3 class="mb-0" id="todayRegistrations">-</h3>
+                    </div>
+                    <i class="fas fa-user-plus fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card border-0 bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h6 class="text-white-50 mb-1">Month Registrations</h6>
+                        <h3 class="mb-0" id="monthRegistrations">-</h3>
+                    </div>
+                    <i class="fas fa-calendar fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" id="filterForm">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="search" class="form-control" placeholder="Name, email, phone..." 
+                           value="@ViewData["Search"]">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">User Type</label>
+                    <select name="userType" class="form-select">
+                        <option value="">All Types</option>
+                        <option value="Customer" @(ViewData["UserType"]?.ToString() == "Customer" ? "selected" : "")>Customer</option>
+                        <option value="StoreOwner" @(ViewData["UserType"]?.ToString() == "StoreOwner" ? "selected" : "")>Store Owner</option>
+                        <option value="Driver" @(ViewData["UserType"]?.ToString() == "Driver" ? "selected" : "")>Driver</option>
+                        <option value="Admin" @(ViewData["UserType"]?.ToString() == "Admin" ? "selected" : "")>Admin</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Status</label>
+                    <select name="isActive" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="true" @(ViewData["IsActive"]?.ToString() == "True" ? "selected" : "")>Active</option>
+                        <option value="false" @(ViewData["IsActive"]?.ToString() == "False" ? "selected" : "")>Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Page Size</label>
+                    <select name="pageSize" class="form-select" onchange="this.form.submit()">
+                        <option value="20" @(ViewData["PageSize"]?.ToString() == "20" ? "selected" : "")>20</option>
+                        <option value="50" @(ViewData["PageSize"]?.ToString() == "50" ? "selected" : "")>50</option>
+                        <option value="100" @(ViewData["PageSize"]?.ToString() == "100" ? "selected" : "")>100</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-1"></i>Filter
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-1"></i>Clear
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Users Table -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Users List (@ViewData["TotalUsers"] total)</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>User</th>
+                        <th>Contact</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Registration</th>
+                        <th>Last Login</th>
+                        <th>Orders</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3">
+                                            @user.FirstName.Substring(0, 1)@user.LastName.Substring(0, 1)
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0">@user.FirstName @user.LastName</h6>
+                                            <small class="text-muted">ID: @user.Id.Substring(0, 8)...</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>
+                                        <small class="d-block"><i class="fas fa-envelope text-muted me-1"></i>@user.Email</small>
+                                        @if (!string.IsNullOrEmpty(user.PhoneNumber))
+                                        {
+                                            <small class="d-block"><i class="fas fa-phone text-muted me-1"></i>@user.PhoneNumber</small>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    @{
+                                        var typeClass = user.UserType switch
+                                        {
+                                            NabdAlHayy.Web.Models.UserType.Customer => "bg-info",
+                                            NabdAlHayy.Web.Models.UserType.StoreOwner => "bg-success",
+                                            NabdAlHayy.Web.Models.UserType.Driver => "bg-warning",
+                                            NabdAlHayy.Web.Models.UserType.Admin => "bg-danger",
+                                            _ => "bg-secondary"
+                                        };
+                                    }
+                                    <span class="badge @typeClass">@user.UserType</span>
+                                </td>
+                                <td>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" @(user.IsActive ? "checked" : "") 
+                                               onchange="toggleUserStatus('@user.Id', this)">
+                                        <label class="form-check-label">
+                                            @(user.IsActive ? "Active" : "Inactive")
+                                        </label>
+                                    </div>
+                                </td>
+                                <td>
+                                    <small>@user.CreatedAt.ToString("MMM dd, yyyy")</small>
+                                </td>
+                                <td>
+                                    <small>@(user.LastLoginAt?.ToString("MMM dd, yyyy") ?? "Never")</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">@user.OrderCount</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="@Url.Action("Details", new { id = user.Id })" class="btn btn-outline-primary" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        @if (user.OrderCount == 0)
+                                        {
+                                            <button class="btn btn-outline-danger" onclick="deleteUser('@user.Id', '@user.FirstName @user.LastName')" title="Delete User">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                <p class="text-muted mb-0">No users found matching your criteria.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    @if (Model.Any())
+    {
+        <!-- Pagination -->
+        <div class="card-footer">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    Showing @((((int)ViewData["Page"] - 1) * (int)ViewData["PageSize"]) + 1) to 
+                    @Math.Min((int)ViewData["Page"] * (int)ViewData["PageSize"], (int)ViewData["TotalUsers"]) 
+                    of @ViewData["TotalUsers"] users
+                </div>
+                
+                @if ((int)ViewData["TotalPages"] > 1)
+                {
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+                            @if ((int)ViewData["Page"] > 1)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="@Url.Action("Index", new { 
+                                        page = (int)ViewData["Page"] - 1, 
+                                        search = ViewData["Search"], 
+                                        userType = ViewData["UserType"], 
+                                        isActive = ViewData["IsActive"],
+                                        pageSize = ViewData["PageSize"]
+                                    })">Previous</a>
+                                </li>
+                            }
+                            
+                            @for (int i = Math.Max(1, (int)ViewData["Page"] - 2); i <= Math.Min((int)ViewData["TotalPages"], (int)ViewData["Page"] + 2); i++)
+                            {
+                                <li class="page-item @(i == (int)ViewData["Page"] ? "active" : "")">
+                                    <a class="page-link" href="@Url.Action("Index", new { 
+                                        page = i, 
+                                        search = ViewData["Search"], 
+                                        userType = ViewData["UserType"], 
+                                        isActive = ViewData["IsActive"],
+                                        pageSize = ViewData["PageSize"]
+                                    })">@i</a>
+                                </li>
+                            }
+                            
+                            @if ((int)ViewData["Page"] < (int)ViewData["TotalPages"])
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="@Url.Action("Index", new { 
+                                        page = (int)ViewData["Page"] + 1, 
+                                        search = ViewData["Search"], 
+                                        userType = ViewData["UserType"], 
+                                        isActive = ViewData["IsActive"],
+                                        pageSize = ViewData["PageSize"]
+                                    })">Next</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Load statistics on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshStats();
+        });
+
+        function refreshStats() {
+            fetch('/Admin/Users/GetUserStats')
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.error) {
+                        document.getElementById('totalUsers').textContent = data.TotalUsers.toLocaleString();
+                        document.getElementById('activeUsers').textContent = data.ActiveUsers.toLocaleString();
+                        document.getElementById('todayRegistrations').textContent = data.TodayRegistrations.toLocaleString();
+                        document.getElementById('monthRegistrations').textContent = data.MonthRegistrations.toLocaleString();
+                    }
+                })
+                .catch(error => console.error('Error loading user stats:', error));
+        }
+
+        function toggleUserStatus(userId, checkbox) {
+            fetch(`/Admin/Users/ToggleActive/${userId}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    checkbox.nextElementSibling.textContent = data.isActive ? 'Active' : 'Inactive';
+                    showToast('User status updated successfully!', 'success');
+                } else {
+                    checkbox.checked = !checkbox.checked; // Revert checkbox
+                    showToast(data.message || 'Failed to update user status', 'error');
+                }
+            })
+            .catch(error => {
+                checkbox.checked = !checkbox.checked; // Revert checkbox
+                showToast('An error occurred while updating user status', 'error');
+                console.error('Error:', error);
+            });
+        }
+
+        function deleteUser(userId, userName) {
+            if (confirm(`Are you sure you want to delete user "${userName}"? This action cannot be undone.`)) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `/Admin/Users/Delete/${userId}`;
+                
+                const token = document.createElement('input');
+                token.type = 'hidden';
+                token.name = '__RequestVerificationToken';
+                token.value = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                form.appendChild(token);
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        function exportUsers() {
+            const form = document.getElementById('filterForm');
+            const formData = new FormData(form);
+            const params = new URLSearchParams(formData);
+            
+            window.location.href = `/Admin/Users/ExportUsers?${params.toString()}`;
+        }
+
+        function showToast(message, type) {
+            // Simple toast notification
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
+            toast.style.top = '20px';
+            toast.style.right = '20px';
+            toast.style.zIndex = '9999';
+            toast.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 5000);
+        }
+    </script>
+    
+    <style>
+        .avatar-sm {
+            width: 40px;
+            height: 40px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+    </style>
+}

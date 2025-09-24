@@ -1,0 +1,143 @@
+@model NabdAlHayy.Web.Models.SystemSetting
+
+@{
+    ViewData["Title"] = "الإعدادات";
+    ViewData["PageTitle"] = "الإعدادات";
+}
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h3 mb-0 text-gray-800">الإعدادات</h1>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-success" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i> تحديث
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">إعدادات النظام</h6>
+                </div>
+                <div class="card-body">
+                    <form asp-action="UpdateSettings" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <input type="hidden" asp-for="Id" />
+                        
+                        <div class="form-group">
+                            <label asp-for="SiteName" class="control-label">اسم الموقع</label>
+                            <input asp-for="SiteName" class="form-control" />
+                            <span asp-validation-for="SiteName" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label asp-for="SiteDescription" class="control-label">وصف الموقع</label>
+                            <textarea asp-for="SiteDescription" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="SiteDescription" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label asp-for="SupportEmail" class="control-label">بريد الدعم</label>
+                            <input asp-for="SupportEmail" class="form-control" />
+                            <span asp-validation-for="SupportEmail" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label asp-for="SupportPhone" class="control-label">هاتف الدعم</label>
+                            <input asp-for="SupportPhone" class="form-control" />
+                            <span asp-validation-for="SupportPhone" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label asp-for="Currency" class="control-label">العملة</label>
+                            <input asp-for="Currency" class="form-control" />
+                            <span asp-validation-for="Currency" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label asp-for="DeliveryFee" class="control-label">رسوم التوصيل</label>
+                            <input asp-for="DeliveryFee" class="form-control" type="number" step="0.01" />
+                            <span asp-validation-for="DeliveryFee" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label asp-for="MinimumOrderAmount" class="control-label">الحد الأدنى للطلب</label>
+                            <input asp-for="MinimumOrderAmount" class="form-control" type="number" step="0.01" />
+                            <span asp-validation-for="MinimumOrderAmount" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">حفظ الإعدادات</button>
+                            <button type="button" class="btn btn-warning" onclick="toggleMaintenanceMode()">@(Model.IsMaintenanceMode ? "إيقاف وضع الصيانة" : "تفعيل وضع الصيانة")</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">معلومات النظام</h6>
+                </div>
+                <div class="card-body">
+                    <div id="appInfo">
+                        <p><strong>الإصدار:</strong> <span id="version">جاري التحميل...</span></p>
+                        <p><strong>البيئة:</strong> <span id="environment">جاري التحميل...</span></p>
+                        <p><strong>قاعدة البيانات:</strong> <span id="database">جاري التحميل...</span></p>
+                        <p><strong>اسم الموقع:</strong> <span id="siteName">جاري التحميل...</span></p>
+                        <p><strong>عدد المستخدمين:</strong> <span id="usersCount">جاري التحميل...</span></p>
+                        <p><strong>عدد المتاجر:</strong> <span id="storesCount">جاري التحميل...</span></p>
+                        <p><strong>عدد الطلبات:</strong> <span id="ordersCount">جاري التحميل...</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            loadAppInfo();
+        });
+
+        function refreshData() {
+            loadAppInfo();
+        }
+
+        function loadAppInfo() {
+            $.get('@Url.Action("GetAppInfo")')
+                .done(function(data) {
+                    $('#version').text(data.version);
+                    $('#environment').text(data.environment);
+                    $('#database').text(data.database);
+                    $('#siteName').text(data.siteName);
+                    $('#usersCount').text(data.usersCount);
+                    $('#storesCount').text(data.storesCount);
+                    $('#ordersCount').text(data.ordersCount);
+                });
+        }
+
+        function toggleMaintenanceMode() {
+            $.post('@Url.Action("ToggleMaintenanceMode")')
+                .done(function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert('حدث خطأ: ' + response.message);
+                    }
+                })
+                .fail(function() {
+                    alert('حدث خطأ في تحديث وضع الصيانة');
+                });
+        }
+    </script>
+}

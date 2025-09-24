@@ -1,0 +1,154 @@
+@model NabdAlHayy.Web.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="container-fluid">
+    <div class="row min-vh-100">
+        <!-- Left side - Branding -->
+        <div class="col-lg-6 d-none d-lg-flex align-items-center justify-content-center bg-gradient"
+             style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+            <div class="text-center text-bg-success p-5">
+                <i class="fas fa-heartbeat fa-5x mb-4"></i>
+                <h1 class="display-4 fw-bold mb-3">نبض الحي</h1>
+                <h2 class="h3 mb-4">Nabd Al-Hayy</h2>
+                <p class="lead">Your neighborhood's heartbeat - connecting you with local stores for ultra-fast delivery.</p>
+                <div class="mt-5">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <i class="fas fa-clock fa-2x mb-2"></i>
+                            <p class="small">Under 60 Minutes</p>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-store fa-2x mb-2"></i>
+                            <p class="small">Local Stores</p>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-shipping-fast fa-2x mb-2"></i>
+                            <p class="small">Fast Delivery</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right side - Login Form -->
+        <div class="col-lg-6 d-flex align-items-center justify-content-center bg-light">
+            <div class="w-100" style="max-width: 400px;">
+                <div class="card shadow-lg border-0">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-user-circle fa-3x text-success mb-3"></i>
+                            <h2 class="h4 fw-bold">Welcome Back!</h2>
+                            <p class="text-muted">Sign in to your account</p>
+                        </div>
+
+                        <form asp-controller="Account" asp-action="Login" asp-route-returnurl="@(ViewData["ReturnUrl"])"
+                              method="post">
+                            @Html.AntiForgeryToken()
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label fw-bold">
+                                    <i class="fas fa-envelope me-2"></i>Email Address
+                                </label>
+                                <input asp-for="Email" class="form-control form-control-lg" placeholder="Enter your email" autocomplete="username" />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Password" class="form-label fw-bold">
+                                    <i class="fas fa-lock me-2"></i>Password
+                                </label>
+                                <div class="input-group">
+                                    <!-- نترك المعرّف الافتراضي المولّد: id="Password" -->
+                                    <input asp-for="Password" type="password" class="form-control form-control-lg"
+                                           placeholder="Enter your password" autocomplete="current-password" />
+                                    <button type="button" class="btn btn-outline-secondary" onclick="togglePassword()"
+                                            aria-label="Show/Hide password">
+                                        <i class="fas fa-eye" id="passwordToggleIcon" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="Password" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3 d-flex justify-content-between align-items-center">
+                                <div class="form-check">
+                                    <input asp-for="RememberMe" class="form-check-input" />
+                                    <label asp-for="RememberMe" class="form-check-label">Remember me</label>
+                                </div>
+                                <a asp-controller="Account" asp-action="ForgotPassword" class="text-decoration-none">Forgot password?</a>
+                            </div>
+
+                            <button type="submit" class="btn btn-success btn-lg w-100 mb-3">
+                                <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                            </button>
+
+                            <div class="text-center">
+                                <p class="mb-0">Don't have an account?
+                                    <a asp-controller="Account" asp-action="Register" class="text-decoration-none fw-bold">Sign up here</a>
+                                </p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Demo Accounts -->
+                <div class="card mt-3 border-0 bg-transparent">
+                    <div class="card-body p-3">
+                        <h6 class="text-center text-muted mb-3">Demo Accounts</h6>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <button class="btn btn-outline-secondary btn-sm w-100" onclick="fillDemoAccount('customer')">
+                                    <i class="fas fa-user me-1"></i>Customer
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button class="btn btn-outline-secondary btn-sm w-100" onclick="fillDemoAccount('admin')">
+                                    <i class="fas fa-user-shield me-1"></i>Admin
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('Password'); // من asp-for
+            const toggleIcon = document.getElementById('passwordToggleIcon');
+
+            if (!passwordInput) return;
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        function fillDemoAccount(type) {
+            const emailInput = document.getElementById('Email');     // من asp-for
+            const passwordInput = document.getElementById('Password'); // من asp-for
+            if (!emailInput || !passwordInput) return;
+
+            if (type === 'admin') {
+                emailInput.value = 'admin@nabdalhayy.com';
+                passwordInput.value = 'Admin123!';
+            } else if (type === 'customer') {
+                emailInput.value = 'customer@example.com';
+                passwordInput.value = 'Customer123!';
+            }
+        }
+    </script>
+}

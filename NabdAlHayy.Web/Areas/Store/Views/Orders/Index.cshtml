@@ -1,0 +1,404 @@
+@model NabdAlHayy.Web.ViewModels.StoreOrdersViewModel
+@using NabdAlHayy.Web.Models
+@{
+    ViewData["Title"] = "إدارة الطلبات";
+}
+
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">إدارة الطلبات</h1>
+    <div class="btn-group">
+        <button type="button" class="btn btn-primary" onclick="refreshOrders()">
+            <i class="fas fa-sync-alt"></i> تحديث
+        </button>
+        <button type="button" class="btn btn-success" onclick="exportOrders()">
+            <i class="fas fa-download"></i> تصدير
+        </button>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-right-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            إجمالي الطلبات
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalOrders</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-shopping-cart fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-right-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            الطلبات المعلقة
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.PendingOrders</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-clock fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-right-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            الطلبات المكتملة
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.CompletedOrders</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-right-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            إجمالي المبيعات
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalRevenue ريال</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">البحث والتصفية</h6>
+    </div>
+    <div class="card-body">
+        <form id="filterForm" method="get">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="statusFilter">حالة الطلب</label>
+                        <select id="statusFilter" name="status" class="form-control">
+                            <option value="">جميع الحالات</option>
+                            <option value="Pending" selected="@(Model.StatusFilter == "Pending")">في الانتظار</option>
+                            <option value="Confirmed" selected="@(Model.StatusFilter == "Confirmed")">مؤكد</option>
+                            <option value="Preparing" selected="@(Model.StatusFilter == "Preparing")">قيد التحضير</option>
+                            <option value="ReadyForPickup" selected="@(Model.StatusFilter == "ReadyForPickup")">جاهز للاستلام</option>
+                            <option value="OutForDelivery" selected="@(Model.StatusFilter == "OutForDelivery")">في الطريق</option>
+                            <option value="Delivered" selected="@(Model.StatusFilter == "Delivered")">تم التسليم</option>
+                            <option value="Cancelled" selected="@(Model.StatusFilter == "Cancelled")">ملغي</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="dateFromFilter">من تاريخ</label>
+                        <input type="date" id="dateFromFilter" name="dateFrom" class="form-control" value="@Model.DateFromFilter?.ToString("yyyy-MM-dd")" />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label for="dateToFilter">إلى تاريخ</label>
+                        <input type="date" id="dateToFilter" name="dateTo" class="form-control" value="@Model.DateToFilter?.ToString("yyyy-MM-dd")" />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>&nbsp;</label>
+                        <div class="d-block">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> بحث
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> مسح
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Orders Table -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">قائمة الطلبات</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="ordersTable">
+                <thead class="thead-light">
+                    <tr>
+                        <th>رقم الطلب</th>
+                        <th>العميل</th>
+                        <th>التاريخ</th>
+                        <th>المبلغ</th>
+                        <th>الحالة</th>
+                        <th>عنوان التوصيل</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@order.OrderNumber</strong>
+                                <br />
+                                <small class="text-muted">@order.CreatedAt.ToString("HH:mm")</small>
+                            </td>
+                            <td>
+                                <div>
+                                    <strong>@order.CustomerName</strong>
+                                    <br />
+                                    <small class="text-muted">@order.CustomerPhone</small>
+                                </div>
+                            </td>
+                            <td>@order.CreatedAt.ToString("yyyy/MM/dd")</td>
+                            <td>
+                                <strong>@order.TotalAmount ريال</strong>
+                            </td>
+                            <td>
+                                <span class="badge @GetStatusBadgeClass(order.Status)">
+                                    @GetStatusText(order.Status)
+                                </span>
+                            </td>
+                            <td>
+                                <small>@order.DeliveryAddress</small>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" class="btn btn-info" onclick="viewOrder('@order.Id')" title="عرض التفاصيل">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    @if (order.Status == OrderStatus.Pending)
+                                    {
+                                        <button type="button" class="btn btn-success" onclick="acceptOrder('@order.Id')" title="قبول الطلب">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-danger" onclick="cancelOrder('@order.Id')" title="إلغاء الطلب">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    }
+                                    else if (order.Status == OrderStatus.Confirmed)
+                                    {
+                                        <button type="button" class="btn btn-primary" onclick="startPreparing('@order.Id')" title="بدء التحضير">
+                                            <i class="fas fa-play"></i>
+                                        </button>
+                                    }
+                                    else if (order.Status == OrderStatus.Preparing)
+                                    {
+                                        <button type="button" class="btn btn-warning" onclick="markReady('@order.Id')" title="جاهز للاستلام">
+                                            <i class="fas fa-flag"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Order pagination">
+                <ul class="pagination justify-content-center">
+                    @if (Model.CurrentPage > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", new { page = 1, status = Model.StatusFilter, dateFrom = Model.DateFromFilter, dateTo = Model.DateToFilter })">الأولى</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", new { page = Model.CurrentPage - 1, status = Model.StatusFilter, dateFrom = Model.DateFromFilter, dateTo = Model.DateToFilter })">السابقة</a>
+                        </li>
+                    }
+
+                    @for (int i = Math.Max(1, Model.CurrentPage - 2); i <= Math.Min(Model.TotalPages, Model.CurrentPage + 2); i++)
+                    {
+                        <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                            <a class="page-link" href="@Url.Action("Index", new { page = i, status = Model.StatusFilter, dateFrom = Model.DateFromFilter, dateTo = Model.DateToFilter })">@i</a>
+                        </li>
+                    }
+
+                    @if (Model.CurrentPage < Model.TotalPages)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", new { page = Model.CurrentPage + 1, status = Model.StatusFilter, dateFrom = Model.DateFromFilter, dateTo = Model.DateToFilter })">التالية</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", new { page = Model.TotalPages, status = Model.StatusFilter, dateFrom = Model.DateFromFilter, dateTo = Model.DateToFilter })">الأخيرة</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    </div>
+</div>
+
+<!-- Order Details Modal -->
+<div class="modal fade" id="orderDetailsModal" tabindex="-1" role="dialog" aria-labelledby="orderDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="orderDetailsModalLabel">تفاصيل الطلب</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="orderDetailsContent">
+                <!-- Order details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">إغلاق</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function viewOrder(orderId) {
+            $.get('@Url.Action("Details")/' + orderId)
+                .done(function(data) {
+                    $('#orderDetailsContent').html(data);
+                    $('#orderDetailsModal').modal('show');
+                })
+                .fail(function() {
+                    alert('حدث خطأ في تحميل تفاصيل الطلب');
+                });
+        }
+
+        function acceptOrder(orderId) {
+            if (confirm('هل تريد قبول هذا الطلب؟')) {
+                $.post('@Url.Action("AcceptOrder")', { orderId: orderId })
+                    .done(function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert('حدث خطأ: ' + response.message);
+                        }
+                    })
+                    .fail(function() {
+                        alert('حدث خطأ في قبول الطلب');
+                    });
+            }
+        }
+
+        function startPreparing(orderId) {
+            if (confirm('هل تريد بدء تحضير هذا الطلب؟')) {
+                $.post('@Url.Action("StartPreparing")', { orderId: orderId })
+                    .done(function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert('حدث خطأ: ' + response.message);
+                        }
+                    })
+                    .fail(function() {
+                        alert('حدث خطأ في بدء تحضير الطلب');
+                    });
+            }
+        }
+
+        function markReady(orderId) {
+            if (confirm('هل الطلب جاهز للاستلام؟')) {
+                $.post('@Url.Action("MarkReady")', { orderId: orderId })
+                    .done(function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert('حدث خطأ: ' + response.message);
+                        }
+                    })
+                    .fail(function() {
+                        alert('حدث خطأ في تحديث حالة الطلب');
+                    });
+            }
+        }
+
+        function cancelOrder(orderId) {
+            var reason = prompt('سبب الإلغاء (اختياري):');
+            if (reason !== null) {
+                $.post('@Url.Action("CancelOrder")', { orderId: orderId, reason: reason })
+                    .done(function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert('حدث خطأ: ' + response.message);
+                        }
+                    })
+                    .fail(function() {
+                        alert('حدث خطأ في إلغاء الطلب');
+                    });
+            }
+        }
+
+        function refreshOrders() {
+            location.reload();
+        }
+
+        function exportOrders() {
+            window.open('@Url.Action("Index", new { export = "true" })', '_blank');
+        }
+    </script>
+}
+
+@functions {
+    private string GetStatusBadgeClass(OrderStatus status)
+    {
+        return status switch
+        {
+            OrderStatus.Pending => "badge-warning",
+            OrderStatus.Confirmed => "badge-info",
+            OrderStatus.Preparing => "badge-primary",
+            OrderStatus.ReadyForPickup => "badge-success",
+            OrderStatus.OutForDelivery => "badge-dark",
+            OrderStatus.Delivered => "badge-success",
+            OrderStatus.Cancelled => "badge-danger",
+            _ => "badge-secondary"
+        };
+    }
+
+    private string GetStatusText(OrderStatus status)
+    {
+        return status switch
+        {
+            OrderStatus.Pending => "في الانتظار",
+            OrderStatus.Confirmed => "مؤكد",
+            OrderStatus.Preparing => "قيد التحضير",
+            OrderStatus.ReadyForPickup => "جاهز للاستلام",
+            OrderStatus.OutForDelivery => "في الطريق",
+            OrderStatus.Delivered => "تم التسليم",
+            OrderStatus.Cancelled => "ملغي",
+            _ => "غير معروف"
+        };
+    }
+}

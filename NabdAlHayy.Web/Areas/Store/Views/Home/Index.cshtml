@@ -1,0 +1,447 @@
+@model NabdAlHayy.Web.ViewModels.StoreDashboardViewModel
+@{
+    ViewData["Title"] = "لوحة تحكم المتجر";
+}
+
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">لوحة تحكم المتجر - @Model.Store.Name</h1>
+    <div class="btn-group">
+        <button type="button" class="btn btn-primary" onclick="refreshDashboard()">
+            <i class="fas fa-sync-alt"></i> تحديث
+        </button>
+        <a href="@Url.Action("Index", "Orders")" class="btn btn-success">
+            <i class="fas fa-shopping-cart"></i> إدارة الطلبات
+        </a>
+    </div>
+</div>
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Earnings (Monthly) Card Example -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-right-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            مبيعات اليوم
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TodayRevenue.ToString("C")</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Earnings (Monthly) Card Example -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-right-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            مبيعات الشهر
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.ThisMonthRevenue.ToString("C")</div>
+                        @if (Model.RevenueGrowth != 0)
+                        {
+                            <div class="text-xs">
+                                @if (Model.RevenueGrowth > 0)
+                                {
+                                    <span class="text-success"><i class="fas fa-arrow-up"></i> @Model.RevenueGrowth.ToString("F1")%</span>
+                                }
+                                else
+                                {
+                                    <span class="text-danger"><i class="fas fa-arrow-down"></i> @Math.Abs(Model.RevenueGrowth).ToString("F1")%</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Earnings (Monthly) Card Example -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-right-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            طلبات اليوم
+                        </div>
+                        <div class="row no-gutters align-items-center">
+                            <div class="col-auto">
+                                <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800">@Model.TodayOrders</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-shopping-cart fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Requests Card Example -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-right-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            الطلبات المعلقة
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.PendingOrders</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-clock fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Area Chart -->
+    <div class="col-xl-8 col-lg-7">
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">نظرة عامة على المبيعات</h6>
+                <div class="dropdown no-arrow">
+                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
+                        data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end shadow animated--fade-in"
+                        aria-labelledby="dropdownMenuLink">
+                        <div class="dropdown-header">فترات التقرير:</div>
+                        <a class="dropdown-item" href="#" onclick="updateChart(7)">آخر 7 أيام</a>
+                        <a class="dropdown-item" href="#" onclick="updateChart(30)">آخر 30 يوم</a>
+                        <a class="dropdown-item" href="#" onclick="updateChart(90)">آخر 3 أشهر</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Card Body -->
+            <div class="card-body">
+                <div class="chart-area">
+                    <canvas id="myAreaChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pie Chart -->
+    <div class="col-xl-4 col-lg-5">
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">حالة الطلبات</h6>
+            </div>
+            <!-- Card Body -->
+            <div class="card-body">
+                <div class="chart-pie pt-4 pb-2">
+                    <canvas id="myPieChart"></canvas>
+                </div>
+                <div class="mt-4 text-center small">
+                    <span class="mr-2">
+                        <i class="fas fa-circle text-primary"></i> جاري التحضير
+                    </span>
+                    <span class="mr-2">
+                        <i class="fas fa-circle text-success"></i> مكتمل
+                    </span>
+                    <span class="mr-2">
+                        <i class="fas fa-circle text-info"></i> في الطريق
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Recent Orders -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">آخر الطلبات</h6>
+            </div>
+            <div class="card-body">
+                @if (Model.RecentOrders != null)
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>رقم الطلب</th>
+                                    <th>العميل</th>
+                                    <th>المبلغ</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in Model.RecentOrders)
+                                {
+                                    <tr>
+                                        <td>@order.OrderNumber</td>
+                                        <td>@order.CustomerName</td>
+                                        <td>@order.TotalAmount ريال</td>
+                                        <td>
+                                            <span class="badge badge-info">@order.Status</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted text-center">لا توجد طلبات حديثة</p>
+                }
+                <div class="text-center">
+                    <a class="btn btn-primary" href="@Url.Action("Index", "Orders")">عرض جميع الطلبات</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock Products -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">منتجات منخفضة المخزون</h6>
+            </div>
+            <div class="card-body">
+                @if (Model.LowStockProducts != null)
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>المنتج</th>
+                                    <th>المخزون</th>
+                                    <th>السعر</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var product in Model.LowStockProducts)
+                                {
+                                    <tr>
+                                        <td>@product.Name</td>
+                                        <td>
+                                            <span class="badge badge-warning">@product.StockQuantity</span>
+                                        </td>
+                                        <td>@product.Price ريال</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted text-center">جميع المنتجات متوفرة بكميات كافية</p>
+                }
+                <div class="text-center">
+                    <a class="btn btn-warning" href="@Url.Action("Index", "Inventory")">إدارة المخزون</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Store Statistics -->
+    <div class="col-lg-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">إحصائيات المتجر</h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="border-left-primary p-3">
+                            <h2 class="text-primary">@Model.TotalProducts</h2>
+                            <p class="text-muted">إجمالي المنتجات</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border-left-success p-3">
+                            <h2 class="text-success">@Model.ActiveProducts</h2>
+                            <p class="text-muted">المنتجات النشطة</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border-left-info p-3">
+                            <h2 class="text-info">@Model.ThisMonthOrders</h2>
+                            <p class="text-muted">طلبات هذا الشهر</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border-left-warning p-3">
+                            <h2 class="text-warning">@Model.Store.Rating.ToString("F1")</h2>
+                            <p class="text-muted">تقييم المتجر</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let ordersChart;
+        let statusChart;
+
+        // Initialize charts when page loads
+        $(document).ready(function() {
+            initializeCharts();
+        });
+
+        function initializeCharts() {
+            // Orders Chart
+            updateChart(30);
+            
+            // Status Chart
+            $.get('@Url.Action("GetOrderStatusChart")')
+                .done(function(response) {
+                    if (response.success) {
+                        createStatusChart(response.data);
+                    }
+                });
+        }
+
+        function updateChart(days) {
+            $.get('@Url.Action("GetOrdersChart")', { days: days })
+                .done(function(response) {
+                    if (response.success) {
+                        createOrdersChart(response.data);
+                    }
+                });
+        }
+
+        function createOrdersChart(data) {
+            const ctx = document.getElementById('myAreaChart').getContext('2d');
+            
+            if (ordersChart) {
+                ordersChart.destroy();
+            }
+
+            ordersChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(item => item.Date),
+                    datasets: [{
+                        label: 'عدد الطلبات',
+                        data: data.map(item => item.Count),
+                        backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                        borderColor: 'rgba(78, 115, 223, 1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3
+                    }, {
+                        label: 'المبيعات (ريال)',
+                        data: data.map(item => item.Revenue),
+                        backgroundColor: 'rgba(28, 200, 138, 0.1)',
+                        borderColor: 'rgba(28, 200, 138, 1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3,
+                        yAxisID: 'y1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            position: 'left',
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            beginAtZero: true,
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createStatusChart(data) {
+            const ctx = document.getElementById('myPieChart').getContext('2d');
+            
+            if (statusChart) {
+                statusChart.destroy();
+            }
+
+            const colors = [
+                'rgba(78, 115, 223, 0.8)',
+                'rgba(28, 200, 138, 0.8)',
+                'rgba(54, 185, 204, 0.8)',
+                'rgba(246, 194, 62, 0.8)',
+                'rgba(231, 74, 59, 0.8)'
+            ];
+
+            statusChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.map(item => item.Status),
+                    datasets: [{
+                        data: data.map(item => item.Count),
+                        backgroundColor: colors.slice(0, data.length),
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function refreshDashboard() {
+            location.reload();
+        }
+    </script>
+}

@@ -1,0 +1,182 @@
+@{
+    ViewData["Title"] = "إدارة الفئات";
+    ViewData["PageTitle"] = "إدارة الفئات";
+}
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h3 mb-0 text-gray-800">إدارة الفئات</h1>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-success" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i> تحديث
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Product Categories -->
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">فئات المنتجات</h6>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input type="text" id="newProductCategory" class="form-control" placeholder="اسم فئة المنتج الجديدة">
+                            <div class="input-group-append">
+                                <button class="btn btn-primary" type="button" onclick="addProductCategory()">إضافة</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="productCategoriesTable">
+                            <thead>
+                                <tr>
+                                    <th>اسم الفئة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var category in ViewBag.ProductCategories as IEnumerable<NabdAlHayy.Web.ViewModels.CategoryViewModel>)
+                                {
+                                    <tr>
+                                        <td>@category.Name</td>
+                                        <td>
+                                            <button class="btn btn-danger btn-sm" onclick="deleteProductCategory(@category.Id)">حذف</button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Store Categories -->
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">فئات المتاجر</h6>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input type="text" id="newStoreCategory" class="form-control" placeholder="اسم فئة المتجر الجديدة">
+                            <div class="input-group-append">
+                                <button class="btn btn-primary" type="button" onclick="addStoreCategory()">إضافة</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="storeCategoriesTable">
+                            <thead>
+                                <tr>
+                                    <th>اسم الفئة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var category in ViewBag.StoreCategories as IEnumerable<NabdAlHayy.Web.ViewModels.CategoryViewModel>)
+                                {
+                                    <tr>
+                                        <td>@category.Name</td>
+                                        <td>
+                                            <button class="btn btn-danger btn-sm" onclick="deleteStoreCategory(@category.Id)">حذف</button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function refreshData() {
+            window.location.reload();
+        }
+
+        function addProductCategory() {
+            const categoryName = document.getElementById('newProductCategory').value.trim();
+            if (!categoryName) {
+                alert('يرجى إدخال اسم الفئة');
+                return;
+            }
+
+            $.post('@Url.Action("CreateProductCategory")', { name: categoryName })
+                .done(function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert('حدث خطأ: ' + response.message);
+                    }
+                })
+                .fail(function() {
+                    alert('حدث خطأ في إضافة الفئة');
+                });
+        }
+
+        function addStoreCategory() {
+            const categoryName = document.getElementById('newStoreCategory').value.trim();
+            if (!categoryName) {
+                alert('يرجى إدخال اسم الفئة');
+                return;
+            }
+
+            $.post('@Url.Action("CreateStoreCategory")', { name: categoryName })
+                .done(function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert('حدث خطأ: ' + response.message);
+                    }
+                })
+                .fail(function() {
+                    alert('حدث خطأ في إضافة الفئة');
+                });
+        }
+
+        function deleteProductCategory(id) {
+            if (confirm('هل أنت متأكد من حذف هذه الفئة؟')) {
+                $.post('@Url.Action("DeleteProductCategory")', { id: id })
+                    .done(function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert('حدث خطأ: ' + response.message);
+                        }
+                    })
+                    .fail(function() {
+                        alert('حدث خطأ في حذف الفئة');
+                    });
+            }
+        }
+
+        function deleteStoreCategory(id) {
+            if (confirm('هل أنت متأكد من حذف هذه الفئة؟')) {
+                $.post('@Url.Action("DeleteStoreCategory")', { id: id })
+                    .done(function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert('حدث خطأ: ' + response.message);
+                        }
+                    })
+                    .fail(function() {
+                        alert('حدث خطأ في حذف الفئة');
+                    });
+            }
+        }
+    </script>
+}

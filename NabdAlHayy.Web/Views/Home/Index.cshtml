@@ -1,0 +1,325 @@
+﻿@model NabdAlHayy.Web.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+@if (!Model.Location.IsLocationEnabled)
+{
+    <!-- Location Request Section -->
+    <div class="hero-section bg-gradient text-success text-center py-5 mb-4" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <h1 class="display-4 fw-bold mb-3">مرحباً بـ نبض الحي</h1>
+                    <h2 class="h3 mb-4">Welcome to Nabd Al-Hayy</h2>
+                    <p class="lead mb-4">Your neighborhood's heartbeat - connecting you with local stores for ultra-fast delivery in under 60 minutes!</p>
+                    <div class="location-request-card bg-white text-dark p-4 rounded-3 shadow-lg d-inline-block">
+                        <i class="fas fa-map-marker-alt fa-3x text-warning mb-3"></i>
+                        <h4 class="mb-3">Enable Location for Best Experience</h4>
+                        <p class="mb-3">We need your location to show nearby stores and provide accurate delivery estimates.</p>
+                        <button class="btn btn-warning btn-lg" onclick="requestLocation()">
+                            <i class="fas fa-crosshairs me-2"></i>Enable Location
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Welcome Section with Location -->
+    <div class="welcome-section bg-light py-4 mb-4">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="h3 mb-2">Welcome to your neighborhood! 🏠</h1>
+                    <p class="text-muted mb-0">Discover amazing stores and products around you</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <span class="badge bg-success fs-6">
+                        <i class="fas fa-map-marker-alt me-1"></i>Location Enabled
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Store Categories -->
+        @if (Model.StoreCategories.Any())
+        {
+            <section class="mb-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="h4 fw-bold text-dark">Shop by Category</h2>
+                    <a href="@Url.Action("Index", "Store")" class="text-decoration-none">View All <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="row g-3">
+                    @foreach (var category in Model.StoreCategories.Take(6))
+                    {
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <a href="@Url.Action("Index", "Store", new { categoryId = category.Id })" class="text-decoration-none">
+                                <div class="category-card text-center p-3 rounded-3 h-100 shadow-sm bg-white">
+                                    <div class="category-icon mb-2" style="color: @category.ColorCode;">
+                                        <i class="fas fa-store fa-2x"></i>
+                                    </div>
+                                    <h6 class="fw-bold text-dark mb-1">@category.Name</h6>
+                                    <small class="text-muted">@category.NameArabic</small>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
+        <!-- Nearby Stores -->
+        @if (Model.NearbyStores.Any())
+        {
+            <section class="mb-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="h4 fw-bold text-dark">Stores Near You</h2>
+                    <a href="@Url.Action("Index", "Store")" class="text-decoration-none">View All <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="row g-4">
+                    @foreach (var store in Model.NearbyStores.Take(8))
+                    {
+                        <div class="col-md-6 col-lg-3">
+                            <a href="@Url.Action("Details", "Store", new { id = store.Id })" class="text-decoration-none">
+                                <div class="store-card bg-white rounded-3 shadow-sm overflow-hidden h-100">
+                                    <div class="store-image position-relative">
+                                        <img src="@(string.IsNullOrEmpty(store.ImageUrl) ? "https://via.placeholder.com/300x200/f8f9fa/6c757d?text=Store" : store.ImageUrl)" 
+                                             alt="@store.Name" class="w-100" style="height: 150px; object-fit: cover;">
+                                        @if (store.IsOpen)
+                                        {
+                                            <span class="badge bg-success position-absolute top-0 end-0 m-2">Open</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger position-absolute top-0 end-0 m-2">Closed</span>
+                                        }
+                                    </div>
+                                    <div class="p-3">
+                                        <h6 class="fw-bold text-dark mb-1">@store.Name</h6>
+                                        <p class="text-muted small mb-2">@store.CategoryName</p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-success fw-bold">@store.DeliveryFee.ToString("C")</span>
+                                            <span class="text-muted small">
+                                                <i class="fas fa-clock"></i> @store.EstimatedDeliveryTime min
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
+        <!-- Featured Products -->
+        @if (Model.FeaturedProducts.Any())
+        {
+            <section class="mb-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="h4 fw-bold text-dark">Featured Products</h2>
+                    <a href="@Url.Action("Index", "Store")" class="text-decoration-none">View All <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="row g-3">
+                    @foreach (var product in Model.FeaturedProducts.Take(8))
+                    {
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="product-card bg-white rounded-3 shadow-sm overflow-hidden h-100">
+                                <div class="product-image position-relative">
+                                    <img src="@(string.IsNullOrEmpty(product.ImageUrl) ? "https://via.placeholder.com/200x200/f8f9fa/6c757d?text=Product" : product.ImageUrl)" 
+                                         alt="@product.Name" class="w-100" style="height: 120px; object-fit: cover;">
+                                    @if (product.IsFeatured)
+                                    {
+                                        <span class="badge bg-warning position-absolute top-0 start-0 m-2">
+                                            <i class="fas fa-star"></i>
+                                        </span>
+                                    }
+                                </div>
+                                <div class="p-3">
+                                    <h6 class="fw-bold text-dark mb-1 small">@product.Name</h6>
+                                    <p class="text-muted small mb-2">@product.StoreName</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            @if (product.DiscountedPrice.HasValue && product.DiscountedPrice < product.Price)
+                                            {
+                                                <span class="text-decoration-line-through text-muted small">@product.Price.ToString("C")</span>
+                                                <span class="text-success fw-bold">@product.DiscountedPrice.Value.ToString("C")</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-success fw-bold">@product.Price.ToString("C")</span>
+                                            }
+                                        </div>
+                                        <button class="btn btn-sm btn-outline-success add-to-cart-btn" 
+                                                data-product-id="@product.StoreProductId">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
+        <!-- Popular Products -->
+        @if (Model.PopularProducts.Any())
+        {
+            <section class="mb-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="h4 fw-bold text-dark">Popular in Your Area</h2>
+                    <a href="@Url.Action("Index", "Store")" class="text-decoration-none">View All <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="row g-3">
+                    @foreach (var product in Model.PopularProducts.Take(8))
+                    {
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <div class="product-card bg-white rounded-3 shadow-sm overflow-hidden h-100">
+                                <div class="product-image">
+                                    <img src="@(string.IsNullOrEmpty(product.ImageUrl) ? "https://via.placeholder.com/200x200/f8f9fa/6c757d?text=Product" : product.ImageUrl)" 
+                                         alt="@product.Name" class="w-100" style="height: 120px; object-fit: cover;">
+                                </div>
+                                <div class="p-3">
+                                    <h6 class="fw-bold text-dark mb-1 small">@product.Name</h6>
+                                    <p class="text-muted small mb-2">@product.StoreName</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            @if (product.DiscountedPrice.HasValue && product.DiscountedPrice < product.Price)
+                                            {
+                                                <span class="text-decoration-line-through text-muted small">@product.Price.ToString("C")</span>
+                                                <span class="text-success fw-bold">@product.DiscountedPrice.Value.ToString("C")</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-success fw-bold">@product.Price.ToString("C")</span>
+                                            }
+                                        </div>
+                                        <button class="btn btn-sm btn-outline-success add-to-cart-btn" 
+                                                data-product-id="@product.StoreProductId">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
+        @if (!Model.NearbyStores.Any() && !Model.FeaturedProducts.Any())
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No stores found in your area</h4>
+                <p class="text-muted">We're working to bring more stores to your neighborhood. Check back soon!</p>
+            </div>
+        }
+    </div>
+}
+
+<style>
+    .hero-section {
+        border-radius: 0 0 2rem 2rem;
+    }
+    
+    .category-card {
+        transition: all 0.3s ease;
+        border: 1px solid #f0f0f0;
+    }
+    
+    .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important;
+    }
+    
+    .store-card, .product-card {
+        transition: all 0.3s ease;
+        border: 1px solid #f0f0f0;
+    }
+    
+    .store-card:hover, .product-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important;
+    }
+    
+    .add-to-cart-btn {
+        transition: all 0.3s ease;
+    }
+    
+    .add-to-cart-btn:hover {
+        transform: scale(1.1);
+    }
+</style>
+
+@section Scripts {
+    <script>
+        // Add to cart functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const addToCartButtons = document.querySelectorAll('.add-to-cart-btn');
+            
+            addToCartButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const productId = this.getAttribute('data-product-id');
+                    const originalContent = this.innerHTML;
+                    
+                    // Show loading state
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                    this.disabled = true;
+                    
+                    fetch('/Cart/AddToCart', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: `storeProductId=${productId}&quantity=1`
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Update cart count
+                            updateCartCount();
+                            
+                            // Show success state
+                            this.innerHTML = '<i class="fas fa-check"></i>';
+                            this.classList.remove('btn-outline-success');
+                            this.classList.add('btn-success');
+                            
+                            // Reset after 2 seconds
+                            setTimeout(() => {
+                                this.innerHTML = originalContent;
+                                this.classList.remove('btn-success');
+                                this.classList.add('btn-outline-success');
+                                this.disabled = false;
+                            }, 2000);
+                        } else {
+                            // Show error state
+                            this.innerHTML = '<i class="fas fa-times"></i>';
+                            this.classList.add('btn-outline-danger');
+                            
+                            setTimeout(() => {
+                                this.innerHTML = originalContent;
+                                this.classList.remove('btn-outline-danger');
+                                this.disabled = false;
+                            }, 2000);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error adding to cart:', error);
+                        this.innerHTML = originalContent;
+                        this.disabled = false;
+                    });
+                });
+            });
+        });
+    </script>
+}

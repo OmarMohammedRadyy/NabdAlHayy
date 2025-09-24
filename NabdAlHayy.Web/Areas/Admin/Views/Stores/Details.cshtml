@@ -1,0 +1,351 @@
+@using NabdAlHayy.Web.Models
+@model Store
+@{
+    ViewData["Title"] = "تفاصيل المتجر";
+    ViewData["PageTitle"] = "تفاصيل المتجر";
+}
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h3 mb-0 text-gray-800">تفاصيل المتجر</h1>
+                <div class="btn-group">
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                        <i class="fas fa-arrow-right"></i> العودة للقائمة
+                    </a>
+                    <button type="button" class="btn btn-warning" onclick="editStore('@Model.Id')">
+                        <i class="fas fa-edit"></i> تعديل
+                    </button>
+                    @if (Model.IsActive)
+                    {
+                        <button type="button" class="btn btn-danger" onclick="toggleStoreStatus('@Model.Id', false)">
+                            <i class="fas fa-ban"></i> إلغاء تفعيل
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-success" onclick="toggleStoreStatus('@Model.Id', true)">
+                            <i class="fas fa-check"></i> تفعيل المتجر
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Store Information -->
+        <div class="col-md-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">معلومات المتجر</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-sm-3">
+                            @if (!string.IsNullOrEmpty(Model.LogoUrl))
+                            {
+                                <img src="@Model.LogoUrl" alt="@Model.Name" class="img-fluid rounded border" style="max-height: 150px;" />
+                            }
+                            else
+                            {
+                                <div class="bg-light rounded border d-flex align-items-center justify-content-center" style="height: 150px;">
+                                    <i class="fas fa-store fa-3x text-muted"></i>
+                                </div>
+                            }
+                        </div>
+                        <div class="col-sm-9">
+                            <h4 class="mb-2">@Model.Name</h4>
+                            @if (!string.IsNullOrEmpty(Model.Description))
+                            {
+                                <p class="text-muted">@Model.Description</p>
+                            }
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <strong>الفئة:</strong> @Model.Category?.Name
+                                </div>
+                                <div class="col-sm-6">
+                                    <strong>الحالة:</strong>
+                                    @if (Model.IsActive)
+                                    {
+                                        <span class="badge badge-success">نشط</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-danger">غير نشط</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="row mb-3">
+                        <div class="col-sm-3 font-weight-bold">رقم الهاتف:</div>
+                        <div class="col-sm-9">@Model.PhoneNumber</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-3 font-weight-bold">البريد الإلكتروني:</div>
+                        <div class="col-sm-9">@Model.Email</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-3 font-weight-bold">العنوان:</div>
+                        <div class="col-sm-9">@Model.Address</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-3 font-weight-bold">ساعات العمل:</div>
+                        <div class="col-sm-9">
+                            @if (!string.IsNullOrEmpty(Model.WorkingHours))
+                            {
+                                @Model.WorkingHours
+                            }
+                            else
+                            {
+                                <span class="text-muted">غير محدد</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-3 font-weight-bold">الحد الأدنى للطلب:</div>
+                        <div class="col-sm-9">@Model.MinimumOrderAmount ريال سعودي</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-3 font-weight-bold">رسوم التوصيل:</div>
+                        <div class="col-sm-9">@Model.DeliveryFee ريال سعودي</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-3 font-weight-bold">مدة التحضير:</div>
+                        <div class="col-sm-9">@Model.PreparationTime دقيقة</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-3 font-weight-bold">تاريخ التسجيل:</div>
+                        <div class="col-sm-9">@Model.CreatedAt.ToString("yyyy/MM/dd HH:mm")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics and Owner Info -->
+        <div class="col-md-4">
+            <!-- Store Statistics -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">إحصائيات المتجر</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center mb-3">
+                        <div class="col-6">
+                            <div class="border-right">
+                                <span class="text-primary font-weight-bold h4">@ViewBag.ProductsCount</span>
+                                <p class="text-muted mb-0">المنتجات</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-success font-weight-bold h4">@ViewBag.OrdersCount</span>
+                            <p class="text-muted mb-0">الطلبات</p>
+                        </div>
+                    </div>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-right">
+                                <span class="text-info font-weight-bold h4">@ViewBag.TotalRevenue ريال</span>
+                                <p class="text-muted mb-0">إجمالي المبيعات</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-warning font-weight-bold h4">@Model.Rating.ToString("F1")</span>
+                            <p class="text-muted mb-0">التقييم</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Store Owner Information -->
+            @if (Model.Owner != null)
+            {
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">معلومات صاحب المتجر</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col-sm-5 font-weight-bold">الاسم:</div>
+                            <div class="col-sm-7">@Model.Owner.FullName</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-sm-5 font-weight-bold">الهاتف:</div>
+                            <div class="col-sm-7">@Model.Owner.PhoneNumber</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-sm-5 font-weight-bold">البريد:</div>
+                            <div class="col-sm-7">@Model.Owner.Email</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-sm-5 font-weight-bold">تاريخ التسجيل:</div>
+                            <div class="col-sm-7">@Model.Owner.CreatedAt.ToString("yyyy/MM/dd")</div>
+                        </div>
+                        <div class="text-center mt-3">
+                            <a href="@Url.Action("Details", "Users", new { id = Model.Owner.Id })" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-user"></i> عرض ملف المستخدم
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Location Information -->
+            @if (Model.Latitude != 0 && Model.Longitude != 0)
+            {
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">الموقع</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col-sm-5 font-weight-bold">خط العرض:</div>
+                            <div class="col-sm-7">@Model.Latitude.ToString("F6")</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-sm-5 font-weight-bold">خط الطول:</div>
+                            <div class="col-sm-7">@Model.Longitude.ToString("F6")</div>
+                        </div>
+                        <div class="text-center mt-3">
+                            <button type="button" class="btn btn-sm btn-outline-success" onclick="showMapLocation(@Model.Latitude, @Model.Longitude)">
+                                <i class="fas fa-map-marker-alt"></i> عرض على الخريطة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    @if (ViewBag.RecentOrders != null)
+    {
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">آخر الطلبات</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>رقم الطلب</th>
+                                <th>العميل</th>
+                                <th>التاريخ</th>
+                                <th>المبلغ</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in (List<dynamic>)ViewBag.RecentOrders)
+                            {
+                                <tr>
+                                    <td>@order.OrderNumber</td>
+                                    <td>@order.CustomerName</td>
+                                    <td>@order.CreatedAt.ToString("yyyy/MM/dd")</td>
+                                    <td>@order.TotalAmount ريال</td>
+                                    <td>
+                                        <span class="badge badge-info">@order.StatusText</span>
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("Details", "Orders", new { id = order.Id })" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i> عرض
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Products List -->
+    @if (ViewBag.Products != null)
+    {
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">منتجات المتجر</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    @foreach (var product in (List<dynamic>)ViewBag.Products)
+                    {
+                        <div class="col-md-4 mb-3">
+                            <div class="card">
+                                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                {
+                                    <img src="@product.ImageUrl" class="card-img-top" alt="@product.Name" style="height: 200px; object-fit: cover;" />
+                                }
+                                else
+                                {
+                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                        <i class="fas fa-image fa-3x text-muted"></i>
+                                    </div>
+                                }
+                                <div class="card-body">
+                                    <h6 class="card-title">@product.Name</h6>
+                                    <p class="card-text text-muted small">@product.Description</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="font-weight-bold text-primary">@product.Price ريال</span>
+                                        @if (product.IsAvailable)
+                                        {
+                                            <span class="badge badge-success">متوفر</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-danger">غير متوفر</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function editStore(storeId) {
+            window.location.href = '@Url.Action("Edit")/' + storeId;
+        }
+
+        function toggleStoreStatus(storeId, activate) {
+            const action = activate ? 'تفعيل' : 'إلغاء تفعيل';
+            const confirmMessage = `هل أنت متأكد من ${action} هذا المتجر؟`;
+            
+            if (confirm(confirmMessage)) {
+                $.post('@Url.Action("ToggleStatus")', {
+                    storeId: storeId,
+                    activate: activate
+                })
+                .done(function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert('حدث خطأ: ' + response.message);
+                    }
+                })
+                .fail(function() {
+                    alert('حدث خطأ في تحديث حالة المتجر');
+                });
+            }
+        }
+
+        function showMapLocation(lat, lng) {
+            const mapUrl = `https://www.google.com/maps?q=${lat},${lng}&z=15`;
+            window.open(mapUrl, '_blank');
+        }
+    </script>
+}

@@ -1,0 +1,256 @@
+@model NabdAlHayy.Web.Models.Store
+
+@{
+    ViewData["Title"] = "معلومات المتجر";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-store me-2"></i>
+                        معلومات المتجر
+                    </h3>
+                    <div class="card-tools">
+                        <a href="@Url.Action("Edit")" class="btn btn-primary btn-sm">
+                            <i class="fas fa-edit me-2"></i>
+                            تعديل المعلومات
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    @if (!Model.IsActive)
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>متجرك قيد المراجعة:</strong> سيتم تفعيل المتجر بعد مراجعة الإدارة. سنرسل لك إشعاراً عند الموافقة.
+                        </div>
+                    }
+                    else if (!Model.IsVerified)
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>متجرك نشط ولكن غير موثق:</strong> لتوثيق المتجر والحصول على مزايا إضافية، يرجى التواصل مع الإدارة.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>متجرك نشط وموثق:</strong> يمكن للعملاء الآن رؤية متجرك وطلب منتجاتك.
+                        </div>
+                    }
+
+                    <div class="row">
+                        <!-- Basic Information -->
+                        <div class="col-md-6">
+                            <h5 class="mb-3">
+                                <i class="fas fa-info-circle me-2"></i>
+                                المعلومات الأساسية
+                            </h5>
+
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold" width="30%">اسم المتجر:</td>
+                                    <td>@Model.Name</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">الوصف:</td>
+                                    <td>@(Model.Description ?? "غير محدد")</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">الفئة:</td>
+                                    <td>@(Model.Category?.Name ?? "غير محدد")</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">الحالة:</td>
+                                    <td>
+                                        @if (Model.IsActive)
+                                        {
+                                            <span class="badge bg-success">نشط</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning">قيد المراجعة</span>
+                                        }
+                                        
+                                        @if (Model.IsVerified)
+                                        {
+                                            <span class="badge bg-primary">موثق</span>
+                                        }
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- Contact Information -->
+                        <div class="col-md-6">
+                            <h5 class="mb-3">
+                                <i class="fas fa-phone me-2"></i>
+                                معلومات التواصل
+                            </h5>
+
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold" width="30%">رقم الهاتف:</td>
+                                    <td>@Model.PhoneNumber</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">البريد الإلكتروني:</td>
+                                    <td>@(Model.Email ?? "غير محدد")</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">العنوان:</td>
+                                    <td>@Model.Address</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">الموقع:</td>
+                                    <td>
+                                        @if (Model.Latitude != 0 && Model.Longitude != 0)
+                                        {
+                                            <span>@Model.Latitude.ToString("F6"), @Model.Longitude.ToString("F6")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">غير محدد</span>
+                                        }
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="row">
+                        <!-- Operating Hours -->
+                        <div class="col-md-6">
+                            <h5 class="mb-3">
+                                <i class="fas fa-clock me-2"></i>
+                                أوقات العمل
+                            </h5>
+
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold" width="30%">وقت الفتح:</td>
+                                    <td>@(Model.OpeningTime != TimeSpan.Zero ? Model.OpeningTime.ToString(@"hh\:mm") : "غير محدد")</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">وقت الإغلاق:</td>
+                                    <td>@(Model.ClosingTime != TimeSpan.Zero ? Model.ClosingTime.ToString(@"hh\:mm") : "غير محدد")</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">وقت التحضير:</td>
+                                    <td>@Model.PreparationTime دقيقة</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">ساعات العمل:</td>
+                                    <td>@(Model.WorkingHours ?? "غير محدد")</td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- Delivery Settings -->
+                        <div class="col-md-6">
+                            <h5 class="mb-3">
+                                <i class="fas fa-truck me-2"></i>
+                                إعدادات التوصيل
+                            </h5>
+
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold" width="30%">نطاق التوصيل:</td>
+                                    <td>@Model.DeliveryRadius كيلومتر</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">رسوم التوصيل:</td>
+                                    <td>@Model.DeliveryFee.ToString("F2") ريال</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">الحد الأدنى للطلب:</td>
+                                    <td>@Model.MinimumOrderAmount.ToString("F2") ريال</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">وقت التوصيل المتوقع:</td>
+                                    <td>@Model.EstimatedDeliveryTime دقيقة</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>
+                                تاريخ التسجيل: @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                            </small>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <small class="text-muted">
+                                <i class="fas fa-edit me-1"></i>
+                                آخر تحديث: @Model.UpdatedAt.ToString("dd/MM/yyyy HH:mm")
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-box fa-3x text-primary mb-3"></i>
+                    <h5>إدارة المنتجات</h5>
+                    <p class="text-muted">أضف وعدل منتجات متجرك</p>
+                    <a href="@Url.Action("Index", "Products")" class="btn btn-primary">
+                        انتقل للمنتجات
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-shopping-cart fa-3x text-success mb-3"></i>
+                    <h5>إدارة الطلبات</h5>
+                    <p class="text-muted">راجع وأدر طلبات العملاء</p>
+                    <a href="@Url.Action("Index", "Orders")" class="btn btn-success">
+                        انتقل للطلبات
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-warehouse fa-3x text-warning mb-3"></i>
+                    <h5>إدارة المخزون</h5>
+                    <p class="text-muted">راقب وحدث مستويات المخزون</p>
+                    <a href="@Url.Action("Index", "Inventory")" class="btn btn-warning">
+                        انتقل للمخزون
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-chart-bar fa-3x text-info mb-3"></i>
+                    <h5>التقارير</h5>
+                    <p class="text-muted">عرض إحصائيات المبيعات</p>
+                    <a href="@Url.Action("Index", "Analytics")" class="btn btn-info">
+                        انتقل للتقارير
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

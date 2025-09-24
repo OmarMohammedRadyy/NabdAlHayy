@@ -1,0 +1,233 @@
+@model NabdAlHayy.Web.Models.Store
+
+@{
+    ViewData["Title"] = "تعديل معلومات المتجر";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-edit me-2"></i>
+                        تعديل معلومات المتجر
+                    </h3>
+                </div>
+
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    <input asp-for="Id" type="hidden" />
+                    <input asp-for="CreatedAt" type="hidden" />
+                    <input asp-for="IsActive" type="hidden" />
+                    <input asp-for="IsVerified" type="hidden" />
+
+                    <div class="card-body">
+                        <div class="row">
+                            <!-- Store Basic Information -->
+                            <div class="col-md-6">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    المعلومات الأساسية
+                                </h5>
+
+                                <div class="mb-3">
+                                    <label asp-for="Name" class="form-label required">اسم المتجر</label>
+                                    <input asp-for="Name" class="form-control" required />
+                                    <span asp-validation-for="Name" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Description" class="form-label">وصف المتجر</label>
+                                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                                    <span asp-validation-for="Description" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="CategoryId" class="form-label required">فئة المتجر</label>
+                                    <select asp-for="CategoryId" class="form-select" required>
+                                        <option value="">اختر فئة المتجر</option>
+                                        @foreach (var category in ViewBag.Categories as IEnumerable<dynamic>)
+                                        {
+                                            <option value="@category.Id" selected="@(category.Id == Model.CategoryId ? "selected" : null)">
+                                                @category.Name
+                                            </option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="CategoryId" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">شعار المتجر</label>
+                                    <input type="file" name="logoFile" class="form-control" accept="image/*" />
+                                    <small class="form-text text-muted">اختر صورة جديدة لتغيير الشعار (اختياري)</small>
+                                    @if (!string.IsNullOrEmpty(Model.LogoUrl))
+                                    {
+                                        <div class="mt-2">
+                                            <img src="@Model.LogoUrl" alt="شعار المتجر" class="img-thumbnail" style="max-width: 100px; max-height: 100px;" />
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Contact Information -->
+                            <div class="col-md-6">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-phone me-2"></i>
+                                    معلومات التواصل
+                                </h5>
+
+                                <div class="mb-3">
+                                    <label asp-for="PhoneNumber" class="form-label required">رقم الهاتف</label>
+                                    <input asp-for="PhoneNumber" class="form-control" required />
+                                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Email" class="form-label">البريد الإلكتروني</label>
+                                    <input asp-for="Email" type="email" class="form-control" />
+                                    <span asp-validation-for="Email" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Address" class="form-label required">العنوان</label>
+                                    <textarea asp-for="Address" class="form-control" rows="2" required></textarea>
+                                    <span asp-validation-for="Address" class="text-danger"></span>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label asp-for="Latitude" class="form-label">خط العرض</label>
+                                            <input asp-for="Latitude" type="number" step="any" class="form-control" />
+                                            <span asp-validation-for="Latitude" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label asp-for="Longitude" class="form-label">خط الطول</label>
+                                            <input asp-for="Longitude" type="number" step="any" class="form-control" />
+                                            <span asp-validation-for="Longitude" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <div class="row">
+                            <!-- Operating Hours -->
+                            <div class="col-md-6">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-clock me-2"></i>
+                                    أوقات العمل
+                                </h5>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label asp-for="OpeningTime" class="form-label">وقت الفتح</label>
+                                            <input asp-for="OpeningTime" type="time" class="form-control" />
+                                            <span asp-validation-for="OpeningTime" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label asp-for="ClosingTime" class="form-label">وقت الإغلاق</label>
+                                            <input asp-for="ClosingTime" type="time" class="form-control" />
+                                            <span asp-validation-for="ClosingTime" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="PreparationTime" class="form-label">وقت التحضير (بالدقائق)</label>
+                                    <input asp-for="PreparationTime" type="number" class="form-control" min="5" max="120" />
+                                    <small class="form-text text-muted">الوقت المتوقع لتحضير الطلبات</small>
+                                    <span asp-validation-for="PreparationTime" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <!-- Delivery Settings -->
+                            <div class="col-md-6">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-truck me-2"></i>
+                                    إعدادات التوصيل
+                                </h5>
+
+                                <div class="mb-3">
+                                    <label asp-for="DeliveryRadius" class="form-label">نطاق التوصيل (كيلومتر)</label>
+                                    <input asp-for="DeliveryRadius" type="number" step="0.5" class="form-control" min="1" max="20" />
+                                    <small class="form-text text-muted">المسافة القصوى للتوصيل من موقع المتجر</small>
+                                    <span asp-validation-for="DeliveryRadius" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="DeliveryFee" class="form-label">رسوم التوصيل (ريال)</label>
+                                    <input asp-for="DeliveryFee" type="number" step="0.5" class="form-control" min="0" />
+                                    <span asp-validation-for="DeliveryFee" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="MinimumOrderAmount" class="form-label">الحد الأدنى للطلب (ريال)</label>
+                                    <input asp-for="MinimumOrderAmount" type="number" step="0.5" class="form-control" min="0" />
+                                    <span asp-validation-for="MinimumOrderAmount" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Index")" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                رجوع
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>
+                                حفظ التغييرات
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            // Update coordinates button
+            $('#update-location').on('click', function() {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(function(position) {
+                        $('#Latitude').val(position.coords.latitude.toFixed(6));
+                        $('#Longitude').val(position.coords.longitude.toFixed(6));
+                        alert('تم تحديث الموقع بنجاح');
+                    }, function(error) {
+                        alert('لم يتم العثور على الموقع. يرجى إدخال الإحداثيات يدوياً');
+                    });
+                } else {
+                    alert('متصفحك لا يدعم تحديد الموقع الجغرافي');
+                }
+            });
+
+            // Form validation
+            $('form').on('submit', function(e) {
+                var name = $('#Name').val().trim();
+                var phone = $('#PhoneNumber').val().trim();
+                var address = $('#Address').val().trim();
+                var category = $('#CategoryId').val();
+
+                if (!name || !phone || !address || !category) {
+                    e.preventDefault();
+                    alert('يرجى ملء جميع الحقول المطلوبة');
+                    return false;
+                }
+            });
+        });
+    </script>
+}

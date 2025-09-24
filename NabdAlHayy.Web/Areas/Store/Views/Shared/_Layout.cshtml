@@ -1,0 +1,349 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - نبض الحي - شريك المتجر</title>
+    
+    <!-- Bootstrap 5 RTL -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root{
+            --primary-color:#4e73df;
+            --success-color:#1cc88a;
+            --info-color:#36b9cc;
+            --warning-color:#f6c23e;
+            --danger-color:#e74a3b;
+            --secondary-color:#858796;
+            --light-color:#f8f9fc;
+            --dark-color:#5a5c69;
+
+            /* أحجام ثابتة لضبط المقاسات */
+            --sidebar-width:260px;
+            --topbar-height:64px; /* ~4rem */
+        }
+
+        body{
+            font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color:var(--light-color);
+        }
+
+        /* Sidebar */
+        .sidebar{
+            background:linear-gradient(180deg,#4e73df 10%,#224abe 100%);
+            background-color:#4e73df;
+            min-height:100vh;
+            position:fixed;
+            right:0;
+            top:0;
+            width:var(--sidebar-width);
+            z-index:1000;
+            transition:all .3s ease;
+            overflow-y:auto;
+        }
+
+        .sidebar-brand{
+            height:var(--topbar-height);
+            font-size:1rem;
+            font-weight:800;
+            padding:1rem;
+            text-align:center;
+            text-transform:uppercase;
+            color:rgba(255,255,255,.85);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        .sidebar-brand:hover{color:#fff}
+
+        .sidebar-divider{border-top:1px solid rgba(255,255,255,.15);margin:0 1rem 1rem}
+
+        .nav-item{position:relative}
+        .nav-link{
+            display:flex;align-items:center;gap:.6rem;
+            color:rgba(255,255,255,.85);
+            padding:.85rem 1rem;
+            text-decoration:none;width:100%;
+            font-size:.95rem;
+        }
+        .nav-link i{font-size:.95rem;margin-left:.25rem;width:1.2rem;text-align:center}
+        .nav-link:hover,.nav-link.active{color:#fff;background-color:rgba(255,255,255,.08);}
+
+        /* Content */
+        .content-wrapper{
+            margin-right:var(--sidebar-width);
+            min-height:100vh;
+            padding:0;
+        }
+
+        .topbar{
+            background:#fff;
+            height:var(--topbar-height);
+            position:sticky;top:0;
+            box-shadow:0 0.15rem 1.75rem 0 rgba(58,59,69,.15);
+            z-index:100;
+            display:flex;align-items:center;
+        }
+
+        .main-content{padding:1.25rem;}
+
+        .card{border:none;box-shadow:0 0.15rem 1.75rem 0 rgba(58,59,69,.15)}
+        .card-header{background:#f8f9fc;border-bottom:1px solid #e3e6f0}
+
+        .border-right-primary{border-left:.25rem solid var(--primary-color)!important}
+        .border-right-success{border-left:.25rem solid var(--success-color)!important}
+        .border-right-info{border-left:.25rem solid var(--info-color)!important}
+        .border-right-warning{border-left:.25rem solid var(--warning-color)!important}
+
+        .text-gray-800{color:#5a5c69!important}
+        .text-gray-300{color:#dddfeb!important}
+        .font-weight-bold{font-weight:700!important}
+        .text-uppercase{text-transform:uppercase!important}
+        .text-xs{font-size:.75rem!important}
+
+        .dropdown-toggle::after{display:none}
+
+        /* Mobile */
+        @@media (max-width: 768px){
+            .sidebar{width:0;overflow:hidden}
+            .sidebar.show{width:var(--sidebar-width)}
+            .content-wrapper{margin-right:0}
+            .main-content{padding:1rem}
+        }
+        .toggle-btn{display:none}
+        @@media (max-width: 768px){.toggle-btn{display:block}}
+
+        /* Tables / Forms */
+        .alert{border:none;border-radius:.35rem}
+        .btn{border-radius:.35rem}
+        .form-control{border-radius:.35rem}
+        .form-control:focus{border-color:#4e73df;box-shadow:0 0 0 .2rem rgba(78,115,223,.25)}
+        .table{background:#fff}
+        .table-hover tbody tr:hover{background-color:rgba(78,115,223,.05)}
+
+        /* (اختياري) قوائم منسدلة للناف */
+        .dropdown-menu{font-size:.95rem}
+    </style>
+</head>
+<body>
+    <div class="wrapper d-flex align-items-stretch">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-brand d-flex align-items-center justify-content-center">
+                <div class="sidebar-brand-text mx-3">نبض الحي - شريك المتجر</div>
+            </div>
+            <hr class="sidebar-divider my-0">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Store" asp-controller="Home" asp-action="Index">
+                        <i class="fas fa-fw fa-tachometer-alt"></i>
+                        <span>لوحة التحكم</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Store" asp-controller="Orders" asp-action="Index">
+                        <i class="fas fa-fw fa-shopping-cart"></i>
+                        <span>الطلبات</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Store" asp-controller="Products" asp-action="Index">
+                        <i class="fas fa-fw fa-box"></i>
+                        <span>المنتجات</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Store" asp-controller="Inventory" asp-action="Index">
+                        <i class="fas fa-fw fa-warehouse"></i>
+                        <span>المخزون</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Store" asp-controller="Analytics" asp-action="Index">
+                        <i class="fas fa-fw fa-chart-line"></i>
+                        <span>التحليلات</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Store" asp-controller="Setup" asp-action="Edit">
+                        <i class="fas fa-fw fa-store"></i>
+                        <span>إعدادات المتجر</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="text-center mt-auto p-3 text-white-50">
+                <small>© 2025 نبض الحي</small>
+            </div>
+        </nav>
+
+        <!-- Page Content -->
+        <div class="content-wrapper">
+            <!-- Topbar -->
+            <nav class="topbar navbar navbar-expand navbar-light bg-white mb-4 static-top shadow">
+                <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle me-3 toggle-btn">
+                    <i class="fa fa-bars"></i>
+                </button>
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown no-arrow">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <span class="d-none d-lg-inline text-gray-600 small">
+                                @if (User.Identity.IsAuthenticated){ @User.Identity.Name }
+                            </span>
+                            <i class="fas fa-user fa-sm fa-fw text-gray-400 ms-2"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li>
+                                <a class="dropdown-item" asp-area="Store" asp-controller="Setup" asp-action="Edit">
+                                    <i class="fas fa-store fa-sm fa-fw text-gray-400 ms-2"></i>
+                                    إعدادات المتجر
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index","Home",new{area=""})" method="post" class="px-3">
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="fas fa-sign-out-alt fa-sm fa-fw text-gray-400 ms-2"></i>
+                                        تسجيل الخروج
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["WarningMessage"] != null)
+                {
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>@TempData["WarningMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["InfoMessage"] != null)
+                {
+                    <div class="alert alert-info alert-dismissible fade show" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>@TempData["InfoMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <!-- JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- SignalR (مطلوب لكود signalR في الأسفل دون تغيير المنطق) -->
+    <script src="https://unpkg.com/%40microsoft/signalr@latest/dist/browser/signalr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Toggle sidebar on mobile
+        document.getElementById('sidebarToggleTop').addEventListener('click', function () {
+            document.querySelector('.sidebar').classList.toggle('show');
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function (event) {
+            const sidebar = document.querySelector('.sidebar');
+            const toggleBtn = document.getElementById('sidebarToggleTop');
+
+            if (window.innerWidth < 768 &&
+                sidebar.classList.contains('show') &&
+                !sidebar.contains(event.target) &&
+                event.target !== toggleBtn) {
+                sidebar.classList.remove('show');
+            }
+        });
+
+        // SignalR connection for order updates
+        const connection = new signalR.HubConnectionBuilder().withUrl("/orderHub").build();
+        connection.start().catch(err => console.error(err.toString()));
+        connection.on("OrderStatusUpdated", function (orderId, newStatus) {
+            const statusText = getStatusText(newStatus);
+            showNotification(`حالة الطلب #${orderId} تغيرت إلى ${statusText}`, 'success');
+            if (window.location.pathname.includes('/Store/Orders')) {
+                updateOrderRow(orderId, newStatus);
+            }
+        });
+
+        // Toast notifications
+        function showNotification(message, type) {
+            const alertClass = type === 'success' ? 'alert-success' :
+                type === 'warning' ? 'alert-warning' :
+                type === 'error' ? 'alert-danger' : 'alert-info';
+
+            const alertHtml = `
+                <div class="alert ${alertClass} alert-dismissible fade show position-fixed"
+                     style="top:20px; left:20px; z-index:9999; min-width:300px;" role="alert">
+                    <i class="fas fa-bell me-2"></i>${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>`;
+            $('body').append(alertHtml);
+            setTimeout(function () {
+                $('.alert').last().fadeOut('slow', function () { $(this).remove(); });
+            }, 5000);
+        }
+
+        function updateOrderRow(orderId, newStatus) {
+            const row = $(`tr[data-order-id="${orderId}"]`);
+            if (row.length) {
+                const statusCell = row.find('.order-status');
+                const statusText = getStatusText(newStatus);
+                const statusClass = getStatusClass(newStatus);
+                statusCell.html(`<span class="badge ${statusClass}">${statusText}</span>`);
+            }
+        }
+
+        function getStatusText(status) {
+            const map = {
+                'Pending': 'قيد الانتظار',
+                'Confirmed': 'مؤكد',
+                'Preparing': 'قيد التحضير',
+                'ReadyForPickup': 'جاهز للاستلام',
+                'OutForDelivery': 'في الطريق',
+                'Delivered': 'تم التسليم',
+                'Cancelled': 'ملغى'
+            };
+            return map[status] || status;
+        }
+        function getStatusClass(status) {
+            const map = {
+                'Pending': 'bg-warning',
+                'Confirmed': 'bg-info',
+                'Preparing': 'bg-primary',
+                'ReadyForPickup': 'bg-success',
+                'OutForDelivery': 'bg-dark',
+                'Delivered': 'bg-success',
+                'Cancelled': 'bg-danger'
+            };
+            return map[status] || 'bg-secondary';
+        }
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
